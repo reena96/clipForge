@@ -4,8 +4,17 @@ export interface ElectronAPI {
   removeListener: (channel: string, callback: (...args: any[]) => void) => void;
 }
 
+// Extend File interface for Electron's path property
+interface ElectronFile extends File {
+  path: string;
+}
+
 declare global {
   interface Window {
-    electron?: ElectronAPI;
+    electron: ElectronAPI;
+  }
+
+  interface FileList {
+    [index: number]: ElectronFile;
   }
 }

@@ -1,0 +1,148 @@
+.tableContainer {
+  overflow-y: auto;
+  max-height: 100%;
+  padding: var(--spacing-md);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.table thead {
+  position: sticky;
+  top: 0;
+  background: rgba(28, 28, 30, 0.95);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  z-index: 10;
+}
+
+.table th {
+  padding: var(--spacing-sm) var(--spacing-md);
+  text-align: left;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid rgba(72, 72, 74, 0.5);
+  white-space: nowrap;
+}
+
+.table th.sortable {
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--transition-fast) var(--easing-default);
+}
+
+.table th.sortable:hover {
+  color: var(--color-text-primary);
+}
+
+.sortIndicator {
+  color: var(--color-primary);
+  margin-left: 4px;
+}
+
+.row {
+  background: rgba(44, 44, 46, 0.4);
+  cursor: grab;
+  transition: all var(--transition-fast) var(--easing-default);
+}
+
+.row:hover {
+  background: rgba(44, 44, 46, 0.7);
+}
+
+.row:active {
+  cursor: grabbing;
+}
+
+.row.selected {
+  background: rgba(10, 132, 255, 0.2);
+  border-left: 3px solid var(--color-primary);
+}
+
+.row.dragging {
+  opacity: 0.5;
+}
+
+.row td {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-bottom: 1px solid rgba(72, 72, 74, 0.3);
+  color: var(--color-text-primary);
+}
+
+.nameCell {
+  max-width: 300px;
+}
+
+.nameContent {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  overflow: hidden;
+}
+
+.nameContent span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thumbnail {
+  width: 48px;
+  height: 27px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.durationCell,
+.resolutionCell,
+.sizeCell {
+  font-family: var(--font-family-mono);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.actionsCell {
+  text-align: right;
+}
+
+.deleteBtn {
+  background: rgba(255, 59, 48, 0.15);
+  border: 1px solid rgba(255, 59, 48, 0.3);
+  color: rgba(255, 59, 48, 1);
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  transition: all var(--transition-fast) var(--easing-default);
+  font-weight: var(--font-weight-medium);
+}
+
+.deleteBtn:hover {
+  background: rgba(255, 59, 48, 0.25);
+  border-color: rgba(255, 59, 48, 0.5);
+}
+
+/* Empty state */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl);
+  color: var(--color-text-secondary);
+  text-align: center;
+  min-height: 200px;
+}
+
+.emptyState p {
+  margin: var(--spacing-xs) 0;
+}
+
+.emptyHint {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+}

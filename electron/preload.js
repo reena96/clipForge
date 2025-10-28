@@ -15,6 +15,9 @@ contextBridge.exposeInMainWorld('electron', {
       'load-project',
       'save-recording',
       'show-in-finder',
+      'extract-metadata',
+      'generate-thumbnail',
+      'open-media-dialog',
     ];
     if (validChannels.includes(channel)) {
       return ipcRenderer.invoke(channel, data);

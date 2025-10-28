@@ -1,14 +1,16 @@
 const { ipcMain } = require('electron');
 const ffmpeg = require('fluent-ffmpeg');
 const ffmpegPath = require('@ffmpeg-installer/ffmpeg').path;
+const ffprobePath = require('@ffprobe-installer/ffprobe').path;
 const {
   generateFFmpegCommand,
   detectHardwareAcceleration,
   getHardwareCodec,
 } = require('./ffmpegCommandGenerator');
 
-// Set FFmpeg path
+// Set FFmpeg and FFprobe paths
 ffmpeg.setFfmpegPath(ffmpegPath);
+ffmpeg.setFfprobePath(ffprobePath);
 
 // Track current export process
 let currentExport = null;
@@ -80,9 +82,9 @@ function registerExportHandlers(mainWindow) {
           .output(commandConfig.outputPath)
           .format(commandConfig.format)
           .videoCodec(hwAccel ? getHardwareCodec(hwAccel) : commandConfig.videoCodec)
-          .videoBitrate(commandConfig.videoBitrate)
           .size(commandConfig.resolution)
           .outputOptions([
+            '-b:v', commandConfig.videoBitrate, // Set bitrate directly via outputOptions
             '-preset', 'fast',
             '-pix_fmt', 'yuv420p', // Ensure compatibility
           ]);
@@ -93,7 +95,11 @@ function registerExportHandlers(mainWindow) {
         let startTime = Date.now();
 
         command.on('start', (commandLine) => {
-          console.log('FFmpeg command:', commandLine);
+          console.log('==== FFmpeg Export Started ====');
+          console.log('Command:', commandLine);
+          console.log('Clips:', clips);
+          console.log('Output path:', commandConfig.outputPath);
+          console.log('==============================');
         });
 
         command.on('progress', (progress) => {
@@ -131,8 +137,12 @@ function registerExportHandlers(mainWindow) {
         });
 
         command.on('error', (err, stdout, stderr) => {
-          console.error('FFmpeg error:', err.message);
-          console.error('FFmpeg stderr:', stderr);
+          console.error('==== FFmpeg Export Error ====');
+          console.error('Error:', err.message);
+          console.error('Full error:', err);
+          console.error('Stdout:', stdout);
+          console.error('Stderr:', stderr);
+          console.error('============================');
           mainWindow.webContents.send('export-error', err.message);
           currentExport = null;
           reject(err);
