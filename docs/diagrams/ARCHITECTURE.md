@@ -78,22 +78,18 @@ graph TB
     Export --> UI
     Recording --> UI
 
-    %% Renderer to Main via IPC
     UI --> IPC_Bridge
     IPC_Bridge <-->|"invoke()<br/>on()"| IPC_Handlers
 
-    %% Main Process Services
     IPC_Handlers --> FFmpeg
     IPC_Handlers --> FileOps
     IPC_Handlers --> Dialogs
     IPC_Handlers --> RecAPI
 
-    %% FFmpeg Operations
     FFmpeg --> Export_Svc
     FFmpeg --> Metadata
     FFmpeg --> Thumbnails
 
-    %% External Interactions
     FileOps <--> FS
     RecAPI <--> OS
     FFmpeg --> FFmpegBin

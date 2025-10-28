@@ -36,7 +36,7 @@ graph TB
     Actions --> ExportBtn[Export Button]
     Actions --> CancelBtn[Cancel Button]
 
-    subgraph "Main Process (FFmpeg)"
+    subgraph MainProcess["Main Process (FFmpeg)"]
         FFmpegService[FFmpeg Service]
         FilterComplex[Build filter_complex]
         Encode[Encode Video]
@@ -471,7 +471,7 @@ graph TB
     LeftPanel --> FileInput["Output Filename<br/>my-video.mp4"]
     LeftPanel --> LocationBtn["Choose Location Button"]
 
-    RightPanel --> Summary["Export Summary:<br/>- Duration: 2:45<br/>- Clips: 5<br/>- Est. Size: ~500MB"]
+    RightPanel --> Summary["Export Summary:<br/>Duration: 2:45<br/>Clips: 5<br/>Est. Size: approx 500MB"]
     RightPanel --> Thumbnail["Timeline Thumbnail<br/>Preview"]
 
     Footer --> ProgressArea[Progress Area<br/>Hidden until export starts]

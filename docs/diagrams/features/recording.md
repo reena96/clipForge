@@ -155,16 +155,16 @@ graph TB
 
     CombineMethod{Combination Method}
 
-    subgraph "Method 1: Separate Tracks"
+    subgraph Method1["Method 1: Separate Tracks"]
         AddTracks[Add both video tracks<br/>to MediaRecorder]
         RecordBoth[Record combined stream]
         TwoTracks[Output: Single file<br/>2 video tracks]
     end
 
-    subgraph "Method 2: Canvas Composition (Recommended)"
+    subgraph Method2["Method 2: Canvas Composition - Recommended"]
         CreateCanvas[Create Canvas Element]
         DrawScreen[Draw screen stream]
-        DrawWebcam[Draw webcam<br/> small overlay]
+        DrawWebcam[Draw webcam small overlay]
         CaptureCanvas[Capture canvas stream]
         RecordCanvas[Record canvas stream]
         SingleTrack[Output: Single file<br/>PiP composited]
