@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('electron', {
       'export-video',
       'save-project',
       'load-project',
+      'save-recording',
+      'show-in-finder',
     ];
     if (validChannels.includes(channel)) {
       return ipcRenderer.invoke(channel, data);

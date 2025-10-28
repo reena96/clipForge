@@ -10,6 +10,7 @@ import { ZoomControls } from './components/Timeline/ZoomControls';
 import { VideoPlayer } from './components/Playback/VideoPlayer';
 import { PlaybackControls } from './components/Playback/PlaybackControls';
 import { ResizableDivider } from './components/ResizableDivider/ResizableDivider';
+import { RecordingControls } from './components/Recording/RecordingControls';
 
 const FPS = 30;
 const FRAME_DURATION = 1 / FPS; // ~0.033 seconds
@@ -235,6 +236,7 @@ function App() {
         <div className={styles.videoSection} style={{ height: `${videoHeight}px` }}>
           <VideoPlayer />
           <PlaybackControls />
+          <RecordingControls />
         </div>
 
         <ResizableDivider
