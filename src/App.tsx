@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import styles from './App.module.css';
 import { useKeyboardShortcuts, Shortcut } from './hooks/useKeyboardShortcuts';
 import { useTimelineStore } from './store/timelineStore';
@@ -15,9 +15,14 @@ function App() {
     useTimelineStore();
   const { playhead, zoom, clips } = useTimelineStore((state) => state.history.present);
 
-  // Add demo clips on mount (only once)
+  // Track whether demo clips have been initialized (survives strict mode's double execution)
+  const demoClipsInitialized = useRef(false);
+
+  // Add demo clips on mount (only once, even in React strict mode)
   useEffect(() => {
-    if (clips.length === 0) {
+    if (!demoClipsInitialized.current && clips.length === 0) {
+      demoClipsInitialized.current = true;
+
       addClip({
         id: 'clip-1',
         mediaId: 'demo-video-1',
