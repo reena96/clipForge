@@ -21,47 +21,6 @@ export function TimelineCanvas() {
   const { clips, playhead, zoom } = useTimelineStore((state) => state.history.present);
   const setPlayhead = useTimelineStore((state) => state.setPlayhead);
 
-  // Render timeline canvas
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const container = containerRef.current;
-    if (!canvas || !container) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // Set canvas size to match container (add 30px for ruler at top)
-    const dpr = window.devicePixelRatio || 1;
-    const rect = container.getBoundingClientRect();
-    const rulerHeight = 30;
-    const tracksHeight = SPACING.timelineTrackHeight * 2;
-    const totalHeight = rulerHeight + tracksHeight;
-
-    canvas.width = rect.width * dpr;
-    canvas.height = totalHeight * dpr;
-    canvas.style.width = `${rect.width}px`;
-    canvas.style.height = `${totalHeight}px`;
-
-    ctx.scale(dpr, dpr);
-
-    const width = rect.width;
-
-    // Clear canvas
-    ctx.clearRect(0, 0, width, totalHeight);
-
-    // Draw time ruler at top
-    drawTimeRuler(ctx, width, rulerHeight, zoom);
-
-    // Draw tracks with grid (offset by ruler height)
-    ctx.save();
-    ctx.translate(0, rulerHeight);
-    drawTracks(ctx, width, tracksHeight);
-    ctx.restore();
-
-    // Draw playhead (on top of everything)
-    drawPlayhead(ctx, playhead, zoom, totalHeight);
-  }, [clips, playhead, zoom]);
-
   /**
    * Draw time ruler at the top with timestamps
    */
@@ -226,6 +185,48 @@ export function TimelineCanvas() {
 
     setPlayhead(time);
   };
+
+  // Render timeline canvas
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Set canvas size to match container (add 30px for ruler at top)
+    const dpr = window.devicePixelRatio || 1;
+    const rect = container.getBoundingClientRect();
+    const rulerHeight = 30;
+    const tracksHeight = SPACING.timelineTrackHeight * 2;
+    const totalHeight = rulerHeight + tracksHeight;
+
+    canvas.width = rect.width * dpr;
+    canvas.height = totalHeight * dpr;
+    canvas.style.width = `${rect.width}px`;
+    canvas.style.height = `${totalHeight}px`;
+
+    ctx.scale(dpr, dpr);
+
+    const width = rect.width;
+
+    // Clear canvas
+    ctx.clearRect(0, 0, width, totalHeight);
+
+    // Draw time ruler at top
+    drawTimeRuler(ctx, width, rulerHeight, zoom);
+
+    // Draw tracks with grid (offset by ruler height)
+    ctx.save();
+    ctx.translate(0, rulerHeight);
+    drawTracks(ctx, width, tracksHeight);
+    ctx.restore();
+
+    // Draw playhead (on top of everything)
+    drawPlayhead(ctx, playhead, zoom, totalHeight);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clips, playhead, zoom]);
 
   return (
     <div ref={containerRef} className={styles.container}>
