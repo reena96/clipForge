@@ -1,6 +1,7 @@
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
 const { setupIpcHandlers } = require('./ipc-handlers');
+const { registerExportHandlers } = require('./utils/exportHandler');
 
 let mainWindow;
 
@@ -27,6 +28,9 @@ function createWindow() {
 app.whenReady().then(() => {
   setupIpcHandlers();
   createWindow();
+
+  // Register export handlers (requires mainWindow instance)
+  registerExportHandlers(mainWindow);
 });
 
 app.on('window-all-closed', () => {

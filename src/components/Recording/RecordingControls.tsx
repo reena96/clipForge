@@ -38,6 +38,8 @@ export function RecordingControls() {
     return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // Helper functions for future use
+  /* Commented out until needed to avoid TS errors
   const getModeLabel = (mode: RecordingMode) => {
     switch (mode) {
       case 'screen': return '🖥 Screen';
@@ -54,6 +56,7 @@ export function RecordingControls() {
       case 'none': return '🔇 No Audio';
     }
   };
+  */
 
   return (
     <div className={styles.container}>

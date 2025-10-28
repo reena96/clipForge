@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('electron', {
       'save-file-dialog',
       'import-video',
       'export-video',
+      'cancel-export',
       'save-project',
       'load-project',
       'save-recording',
@@ -22,7 +23,13 @@ contextBridge.exposeInMainWorld('electron', {
 
   // IPC on (event listener pattern)
   on: (channel, callback) => {
-    const validChannels = ['export-progress', 'import-progress'];
+    const validChannels = [
+      'export-progress',
+      'export-error',
+      'export-complete',
+      'hardware-acceleration',
+      'import-progress',
+    ];
     if (validChannels.includes(channel)) {
       ipcRenderer.on(channel, (event, ...args) => callback(...args));
     }
@@ -30,7 +37,13 @@ contextBridge.exposeInMainWorld('electron', {
 
   // IPC removeListener
   removeListener: (channel, callback) => {
-    const validChannels = ['export-progress', 'import-progress'];
+    const validChannels = [
+      'export-progress',
+      'export-error',
+      'export-complete',
+      'hardware-acceleration',
+      'import-progress',
+    ];
     if (validChannels.includes(channel)) {
       ipcRenderer.removeListener(channel, callback);
     }
