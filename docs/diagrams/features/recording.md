@@ -148,7 +148,7 @@ sequenceDiagram
 
 ```mermaid
 graph TB
-    User[User selects<br/>"Screen + Webcam"]
+    User[User selects<br/>Screen + Webcam]
 
     GetScreen[Get Screen Stream]
     GetWebcam[Get Webcam Stream]
@@ -391,7 +391,7 @@ flowchart TD
     Start[Start Recording]
 
     CheckSupport{MediaRecorder<br/>supported?}
-    NoSupport[Show error:<br/>"Recording not supported"]
+    NoSupport[Show error:<br/>Recording not supported]
 
     GetStream{Get MediaStream}
     PermDenied[Permission Denied<br/>Show instructions]

@@ -146,26 +146,26 @@ graph LR
 
 ```mermaid
 graph TB
-    subgraph "Desktop Layer"
+    subgraph DesktopLayer[Desktop Layer]
         Electron[Electron 28.x<br/>Desktop Framework]
         Builder[electron-builder<br/>Packaging]
     end
 
-    subgraph "Frontend Layer"
+    subgraph FrontendLayer[Frontend Layer]
         React[React 18.x<br/>UI Framework]
         Vite[Vite 5.x<br/>Build Tool]
         Zustand[Zustand 4.x<br/>State Management]
-        DndKit[@dnd-kit<br/>Drag & Drop]
+        DndKit[dnd-kit<br/>Drag and Drop]
         VideoJS[Video.js<br/>Video Player]
         CSS[CSS Modules<br/>Styling]
     end
 
-    subgraph "Media Processing Layer"
+    subgraph MediaLayer[Media Processing Layer]
         FFmpeg[FFmpeg Binary<br/>Video Processing]
         FluentFFmpeg[fluent-ffmpeg<br/>Node.js Wrapper]
     end
 
-    subgraph "Platform Layer"
+    subgraph PlatformLayer[Platform Layer]
         macOS[macOS<br/>Primary Target]
         Windows[Windows<br/>Stretch Goal]
         Chromium[Chromium Engine<br/>Same on Both]

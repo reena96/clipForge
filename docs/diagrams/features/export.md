@@ -31,7 +31,7 @@ graph TB
 
     Progress --> ProgressBar[Progress Bar 0-100%]
     Progress --> TimeRemaining[Time Remaining]
-    Progress --> CurrentStep[Current Step<br/>"Encoding video..."]
+    Progress --> CurrentStep[Current Step<br/>Encoding video...]
 
     Actions --> ExportBtn[Export Button]
     Actions --> CancelBtn[Cancel Button]
@@ -458,7 +458,7 @@ graph TB
 graph TB
     Dialog[Export Dialog Modal]
 
-    Dialog --> Header[Header: "Export Video"]
+    Dialog --> Header[Header: Export Video]
     Dialog --> Body[Dialog Body]
     Dialog --> Footer[Dialog Footer]
 
@@ -479,8 +479,8 @@ graph TB
     Footer --> ExportBtn[Export Button<br/>Primary]
 
     ProgressArea --> ProgressBar[Progress Bar 0-100%]
-    ProgressArea --> StatusText["Status: 'Encoding video...'"]
-    ProgressArea --> TimeLeft["Time Remaining: '2 min'"]
+    ProgressArea --> StatusText[Status: Encoding video...]
+    ProgressArea --> TimeLeft[Time Remaining: 2 min]
 
     style Dialog fill:#61dafb,stroke:#333,stroke-width:3px
     style ExportBtn fill:#95e1d3,stroke:#333,stroke-width:2px
