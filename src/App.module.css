@@ -1,7 +1,11 @@
 .app {
   font-family: var(--font-family-base);
   color: var(--color-text-primary);
-  background-color: var(--color-background);
+  background: linear-gradient(180deg,
+    #1C1C1E 0%,
+    #141416 50%,
+    #0A0A0C 100%
+  );
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -9,18 +13,20 @@
 
 .header {
   text-align: center;
-  padding: var(--spacing-lg) var(--spacing-md);
-  background: linear-gradient(180deg,
-    var(--color-surface) 0%,
-    var(--color-background) 100%
-  );
-  border-bottom: 1px solid var(--color-border);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: rgba(28, 28, 30, 0.8);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(72, 72, 74, 0.3);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 .header h1 {
   margin: 0;
-  font-size: var(--font-size-2xl);
+  font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
   -webkit-background-clip: text;
@@ -40,16 +46,46 @@
 
 .main {
   flex: 1;
-  padding: var(--spacing-lg);
-  max-width: 1400px;
+  padding: var(--spacing-md);
+  max-width: 1800px;
   margin: 0 auto;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  height: calc(100vh - 80px);
+  overflow: hidden;
+}
+
+.videoSection {
+  background: rgba(44, 44, 46, 0.6);
+  backdrop-filter: blur(40px) saturate(150%);
+  -webkit-backdrop-filter: blur(40px) saturate(150%);
+  border: 1px solid rgba(72, 72, 74, 0.4);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  transition: box-shadow var(--transition-base) var(--easing-default);
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.videoSection:hover {
+  box-shadow:
+    0 12px 48px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
 }
 
 .timelineSection {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .controlsRow {
@@ -60,16 +96,19 @@
 }
 
 .helpText {
-  margin-top: var(--spacing-xl);
-  padding: var(--spacing-md);
+  padding: var(--spacing-xs) var(--spacing-md);
   background: linear-gradient(135deg,
-    rgba(10, 132, 255, 0.1) 0%,
-    rgba(94, 92, 230, 0.1) 100%
+    rgba(10, 132, 255, 0.12) 0%,
+    rgba(94, 92, 230, 0.12) 100%
   );
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(10, 132, 255, 0.2);
+  border-radius: 12px;
+  box-shadow:
+    0 4px 24px rgba(10, 132, 255, 0.15),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  flex: 0 0 auto;
 }
 
 .helpText p {
