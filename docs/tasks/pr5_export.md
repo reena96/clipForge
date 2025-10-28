@@ -675,7 +675,7 @@ export function ExportDialog({ onClose }: ExportDialogProps) {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.6);
+  background-color: var(--color-overlay-dark);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -951,7 +951,7 @@ export function ExportProgress() {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.8);
+  background-color: var(--color-overlay-darker);
   display: flex;
   align-items: center;
   justify-content: center;

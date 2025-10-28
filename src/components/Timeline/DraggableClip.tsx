@@ -30,9 +30,12 @@ export function DraggableClip({ clip, zoom, isOverlay = false }: DraggableClipPr
   const effectiveDuration = clip.duration - clip.trimStart - clip.trimEnd;
   const width = effectiveDuration * zoom;
 
+  // Account for 30px ruler at top of timeline
+  const rulerHeight = 30;
+
   // When in DragOverlay, don't apply positioning - DragOverlay handles it
   const left = isOverlay ? 0 : clip.startTime * zoom;
-  const top = isOverlay ? 0 : (clip.trackId === 'main' ? 4 : SPACING.timelineTrackHeight + 4);
+  const top = isOverlay ? 0 : (clip.trackId === 'main' ? rulerHeight + 4 : rulerHeight + SPACING.timelineTrackHeight + 4);
 
   const style: React.CSSProperties = {
     // Don't apply transform when dragging or in overlay - DragOverlay handles it

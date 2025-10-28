@@ -30,32 +30,96 @@ export function TimelineCanvas() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Set canvas size to match container
+    // Set canvas size to match container (add 30px for ruler at top)
     const dpr = window.devicePixelRatio || 1;
     const rect = container.getBoundingClientRect();
+    const rulerHeight = 30;
+    const tracksHeight = SPACING.timelineTrackHeight * 2;
+    const totalHeight = rulerHeight + tracksHeight;
 
     canvas.width = rect.width * dpr;
-    canvas.height = (SPACING.timelineTrackHeight * 2) * dpr;
+    canvas.height = totalHeight * dpr;
     canvas.style.width = `${rect.width}px`;
-    canvas.style.height = `${SPACING.timelineTrackHeight * 2}px`;
+    canvas.style.height = `${totalHeight}px`;
 
     ctx.scale(dpr, dpr);
 
     const width = rect.width;
-    const height = SPACING.timelineTrackHeight * 2;
 
     // Clear canvas
-    ctx.clearRect(0, 0, width, height);
+    ctx.clearRect(0, 0, width, totalHeight);
 
-    // Draw tracks with grid
-    drawTracks(ctx, width, height);
+    // Draw time ruler at top
+    drawTimeRuler(ctx, width, rulerHeight, zoom);
 
-    // Draw time markers
-    drawTimeMarkers(ctx, width, zoom);
+    // Draw tracks with grid (offset by ruler height)
+    ctx.save();
+    ctx.translate(0, rulerHeight);
+    drawTracks(ctx, width, tracksHeight);
+    ctx.restore();
 
     // Draw playhead (on top of everything)
-    drawPlayhead(ctx, playhead, zoom, height);
+    drawPlayhead(ctx, playhead, zoom, totalHeight);
   }, [clips, playhead, zoom]);
+
+  /**
+   * Draw time ruler at the top with timestamps
+   */
+  const drawTimeRuler = (ctx: CanvasRenderingContext2D, width: number, height: number, zoom: number) => {
+    // Ruler background
+    ctx.fillStyle = COLORS.timelineRuler;
+    ctx.fillRect(0, 0, width, height);
+
+    // Border at bottom of ruler
+    ctx.strokeStyle = COLORS.trackBorder;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    ctx.lineTo(width, height);
+    ctx.stroke();
+
+    // Draw tick marks and timestamps every 5 seconds
+    ctx.fillStyle = COLORS.textSecondary;
+    ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    for (let time = 0; time * zoom < width; time += 5) {
+      const x = time * zoom;
+
+      // Major tick mark (full height)
+      ctx.strokeStyle = COLORS.timelineGrid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, height - 10);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+
+      // Timestamp label
+      const minutes = Math.floor(time / 60);
+      const seconds = time % 60;
+      const label = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+      ctx.fillStyle = COLORS.textSecondary;
+      ctx.fillText(label, x, height / 2);
+    }
+
+    // Draw minor tick marks (every second)
+    ctx.globalAlpha = 0.5;
+    for (let time = 1; time * zoom < width; time += 1) {
+      // Skip if it's a major tick (every 5 seconds)
+      if (time % 5 === 0) continue;
+
+      const x = time * zoom;
+      ctx.strokeStyle = COLORS.timelineGrid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, height - 5);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1.0;
+  };
 
   /**
    * Draw timeline tracks with professional FCP-style appearance
@@ -97,46 +161,6 @@ export function TimelineCanvas() {
     }
 
     ctx.globalAlpha = 1.0; // Reset alpha
-  };
-
-  /**
-   * Draw time markers every 5 seconds
-   */
-  const drawTimeMarkers = (ctx: CanvasRenderingContext2D, width: number, zoom: number) => {
-    ctx.fillStyle = COLORS.textSecondary;
-    ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-
-    for (let time = 0; time * zoom < width; time += 5) {
-      const x = time * zoom;
-
-      // Stronger grid line every 5 seconds
-      ctx.strokeStyle = COLORS.timelineGrid;
-      ctx.lineWidth = 1;
-      ctx.globalAlpha = 0.6;
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, SPACING.timelineTrackHeight * 2);
-      ctx.stroke();
-      ctx.globalAlpha = 1.0;
-
-      // Time label
-      if (time > 0) {
-        const minutes = Math.floor(time / 60);
-        const seconds = time % 60;
-        const label = `${minutes}:${seconds.toString().padStart(2, '0')}`;
-
-        // Background for readability
-        const textWidth = ctx.measureText(label).width;
-        ctx.fillStyle = COLORS.surfaceDark;
-        ctx.fillRect(x - textWidth / 2 - 4, 2, textWidth + 8, 14);
-
-        // Text
-        ctx.fillStyle = COLORS.textSecondary;
-        ctx.fillText(label, x, 4);
-      }
-    }
   };
 
   /**
