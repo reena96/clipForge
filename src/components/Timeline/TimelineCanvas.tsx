@@ -47,41 +47,48 @@ export function TimelineCanvas() {
     // Clear canvas
     ctx.clearRect(0, 0, width, height);
 
-    // Draw tracks
+    // Draw tracks with grid
     drawTracks(ctx, width, height);
 
-    // Draw clips
-    clips.forEach((clip) => {
-      drawClip(ctx, clip, zoom);
-    });
+    // Draw time markers
+    drawTimeMarkers(ctx, width, zoom);
 
-    // Draw playhead
+    // Draw playhead (on top of everything)
     drawPlayhead(ctx, playhead, zoom, height);
   }, [clips, playhead, zoom]);
 
   /**
-   * Draw timeline tracks
+   * Draw timeline tracks with professional FCP-style appearance
    */
   const drawTracks = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
-    // Main track
-    ctx.fillStyle = COLORS.trackBackground;
+    // Main track background with subtle gradient
+    const mainGradient = ctx.createLinearGradient(0, 0, 0, SPACING.timelineTrackHeight);
+    mainGradient.addColorStop(0, COLORS.trackBackground);
+    mainGradient.addColorStop(1, COLORS.surface);
+    ctx.fillStyle = mainGradient;
     ctx.fillRect(0, 0, width, SPACING.timelineTrackHeight);
 
-    // Overlay track
+    // Overlay track background
+    const overlayGradient = ctx.createLinearGradient(0, SPACING.timelineTrackHeight, 0, height);
+    overlayGradient.addColorStop(0, COLORS.trackBackground);
+    overlayGradient.addColorStop(1, COLORS.surface);
+    ctx.fillStyle = overlayGradient;
     ctx.fillRect(0, SPACING.timelineTrackHeight, width, SPACING.timelineTrackHeight);
 
-    // Track borders
-    ctx.strokeStyle = COLORS.border;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(0, 0, width, SPACING.timelineTrackHeight);
-    ctx.strokeRect(0, SPACING.timelineTrackHeight, width, SPACING.timelineTrackHeight);
+    // Track separator (between main and overlay)
+    ctx.strokeStyle = COLORS.trackBorder;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, SPACING.timelineTrackHeight);
+    ctx.lineTo(width, SPACING.timelineTrackHeight);
+    ctx.stroke();
 
-    // Grid lines (every 5 seconds)
+    // Vertical grid lines (every second)
     ctx.strokeStyle = COLORS.timelineGrid;
     ctx.lineWidth = 1;
-    ctx.setLineDash([2, 4]);
+    ctx.globalAlpha = 0.3;
 
-    for (let time = 5; time * zoom < width; time += 5) {
+    for (let time = 1; time * zoom < width; time += 1) {
       const x = time * zoom;
       ctx.beginPath();
       ctx.moveTo(x, 0);
@@ -89,41 +96,51 @@ export function TimelineCanvas() {
       ctx.stroke();
     }
 
-    ctx.setLineDash([]); // Reset dash
+    ctx.globalAlpha = 1.0; // Reset alpha
   };
 
   /**
-   * Draw a clip on the timeline
+   * Draw time markers every 5 seconds
    */
-  const drawClip = (ctx: CanvasRenderingContext2D, clip: any, zoom: number) => {
-    const effectiveDuration = clip.duration - clip.trimStart - clip.trimEnd;
-    const x = clip.startTime * zoom;
-    const width = effectiveDuration * zoom;
-    const y = clip.trackId === 'main' ? 0 : SPACING.timelineTrackHeight;
-    const height = SPACING.timelineTrackHeight - 8; // 4px padding top/bottom
+  const drawTimeMarkers = (ctx: CanvasRenderingContext2D, width: number, zoom: number) => {
+    ctx.fillStyle = COLORS.textSecondary;
+    ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
 
-    // Clip background
-    ctx.fillStyle = COLORS.primary + '33'; // 20% opacity
-    ctx.fillRect(x, y + 4, width, height);
+    for (let time = 0; time * zoom < width; time += 5) {
+      const x = time * zoom;
 
-    // Clip border
-    ctx.strokeStyle = COLORS.primary;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x, y + 4, width, height);
+      // Stronger grid line every 5 seconds
+      ctx.strokeStyle = COLORS.timelineGrid;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, SPACING.timelineTrackHeight * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1.0;
 
-    // Clip label
-    ctx.fillStyle = COLORS.textPrimary;
-    ctx.font = '13px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(
-      clip.mediaId.substring(0, 15),
-      x + SPACING.clipPadding,
-      y + SPACING.timelineTrackHeight / 2
-    );
+      // Time label
+      if (time > 0) {
+        const minutes = Math.floor(time / 60);
+        const seconds = time % 60;
+        const label = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+        // Background for readability
+        const textWidth = ctx.measureText(label).width;
+        ctx.fillStyle = COLORS.surfaceDark;
+        ctx.fillRect(x - textWidth / 2 - 4, 2, textWidth + 8, 14);
+
+        // Text
+        ctx.fillStyle = COLORS.textSecondary;
+        ctx.fillText(label, x, 4);
+      }
+    }
   };
 
   /**
-   * Draw playhead indicator
+   * Draw playhead indicator with professional styling
    */
   const drawPlayhead = (
     ctx: CanvasRenderingContext2D,
@@ -133,18 +150,43 @@ export function TimelineCanvas() {
   ) => {
     const x = playhead * zoom;
 
-    // Playhead line
-    ctx.fillStyle = COLORS.playhead;
-    ctx.fillRect(x - 1, 0, 2, height);
+    // Playhead shadow for depth
+    ctx.shadowColor = 'rgba(255, 69, 58, 0.5)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 0;
 
-    // Playhead handle (triangle at top)
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x - 6, 12);
-    ctx.lineTo(x + 6, 12);
-    ctx.closePath();
+    // Playhead line (thicker and more visible)
     ctx.fillStyle = COLORS.playhead;
+    ctx.fillRect(x - 1.5, 0, 3, height);
+
+    // Reset shadow
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+
+    // Playhead handle (rounded rectangle at top)
+    const handleWidth = 16;
+    const handleHeight = 8;
+    const handleRadius = 2;
+
+    ctx.fillStyle = COLORS.playhead;
+
+    // Draw rounded rectangle handle
+    ctx.beginPath();
+    ctx.moveTo(x - handleWidth / 2 + handleRadius, 0);
+    ctx.lineTo(x + handleWidth / 2 - handleRadius, 0);
+    ctx.quadraticCurveTo(x + handleWidth / 2, 0, x + handleWidth / 2, handleRadius);
+    ctx.lineTo(x + handleWidth / 2, handleHeight - handleRadius);
+    ctx.quadraticCurveTo(x + handleWidth / 2, handleHeight, x + handleWidth / 2 - handleRadius, handleHeight);
+    ctx.lineTo(x - handleWidth / 2 + handleRadius, handleHeight);
+    ctx.quadraticCurveTo(x - handleWidth / 2, handleHeight, x - handleWidth / 2, handleHeight - handleRadius);
+    ctx.lineTo(x - handleWidth / 2, handleRadius);
+    ctx.quadraticCurveTo(x - handleWidth / 2, 0, x - handleWidth / 2 + handleRadius, 0);
+    ctx.closePath();
     ctx.fill();
+
+    // White highlight on handle
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.fillRect(x - handleWidth / 2 + 1, 1, handleWidth - 2, 2);
   };
 
   /**

@@ -1,30 +1,79 @@
 /**
- * DraggableClip Styles
+ * DraggableClip Styles (Final Cut Pro inspired)
  *
- * Styles for draggable clip elements on the timeline.
+ * Professional clip styling with gradients, shadows, and smooth animations.
  * Uses design system tokens for consistent styling.
  */
 
 .clip {
   position: absolute;
   height: 52px; /* 60px track - 8px padding */
-  background-color: var(--color-primary-light);
-  border: var(--border-width-thick) solid var(--color-primary);
-  border-radius: var(--radius-sm);
+
+  /* FCP-style gradient background */
+  background: linear-gradient(180deg,
+    rgba(94, 92, 230, 0.9) 0%,
+    rgba(94, 92, 230, 0.7) 100%
+  );
+
+  /* Subtle inner shadow for depth */
+  box-shadow: var(--shadow-clip),
+              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  border: none;  /* Remove border, use box-shadow instead */
+  border-radius: var(--radius-md);
   cursor: grab;
-  transition: opacity var(--transition-fast) var(--easing-default),
-              box-shadow var(--transition-fast) var(--easing-default);
+
+  /* Smooth animations */
+  transition:
+    opacity var(--transition-fast) var(--easing-out),
+    transform var(--transition-fast) var(--easing-out),
+    box-shadow var(--transition-fast) var(--easing-out),
+    background var(--transition-fast) var(--easing-out);
+
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: var(--spacing-xs) var(--spacing-sm);
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
+
+  /* Subtle texture overlay */
+  position: relative;
+}
+
+/* Subtle pattern overlay for visual interest */
+.clip::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  pointer-events: none;
+  opacity: 0.5;
 }
 
 .clip:hover {
-  background-color: var(--color-clip-hover);
-  box-shadow: var(--shadow-md);
+  /* Brighten on hover */
+  background: linear-gradient(180deg,
+    rgba(94, 92, 230, 1) 0%,
+    rgba(94, 92, 230, 0.85) 100%
+  );
+
+  /* Enhanced shadow with glow */
+  box-shadow:
+    var(--shadow-md),
+    0 0 0 1px rgba(255, 255, 255, 0.15),
+    0 0 15px rgba(94, 92, 230, 0.4);
+
+  /* Subtle lift */
+  transform: translateY(-1px);
 }
 
 .clip:active {
@@ -33,16 +82,22 @@
 
 .clipLabel {
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+  color: #FFFFFF;  /* White text for contrast */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);  /* Subtle shadow for readability */
+  position: relative;
+  z-index: 1;
 }
 
 .clipDuration {
   font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  color: rgba(255, 255, 255, 0.8);  /* Slightly transparent white */
   font-family: var(--font-family-mono);
-  margin-top: var(--spacing-xs);
+  margin-top: 2px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  position: relative;
+  z-index: 1;
 }

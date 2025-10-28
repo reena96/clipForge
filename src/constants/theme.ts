@@ -14,41 +14,49 @@
  */
 
 export const COLORS = {
-  // Primary Colors
-  primary: '#007AFF',
-  primaryHover: '#0051D5',
-  primaryLight: '#E5F2FF',
+  // Primary Colors (Final Cut Pro inspired)
+  primary: '#0A84FF',
+  primaryHover: '#409CFF',
+  primaryLight: '#1E3A5F',
+  accent: '#5E5CE6',
+  accentGreen: '#32D74B',
 
-  // Neutral Colors
-  background: '#FFFFFF',
-  surface: '#F5F5F7',
-  surfaceElevated: '#FFFFFF',
-  border: '#D1D1D6',
+  // Neutral Colors (Dark theme)
+  background: '#1C1C1E',
+  surface: '#2C2C2E',
+  surfaceElevated: '#3A3A3C',
+  surfaceDark: '#000000',
+  border: '#48484A',
 
   // Text Colors
-  textPrimary: '#000000',
-  textSecondary: '#6E6E73',
-  textTertiary: '#AEAEB2',
-  textInverse: '#FFFFFF',
+  textPrimary: '#FFFFFF',
+  textSecondary: '#EBEBF5',
+  textTertiary: '#ABABAB',
+  textInverse: '#000000',
 
   // Semantic Colors
-  success: '#34C759',
-  warning: '#FF9500',
-  error: '#FF3B30',
-  info: '#5AC8FA',
+  success: '#32D74B',
+  warning: '#FF9F0A',
+  error: '#FF453A',
+  info: '#64D2FF',
 
   // Timeline-Specific
-  playhead: '#FF3B30',
-  clipSelected: '#007AFF',
-  clipHover: '#E5F2FF',
-  trackBackground: '#F5F5F7',
-  timelineGrid: '#E5E5EA',
-  waveform: '#007AFF',
+  playhead: '#FF453A',
+  clipVideo: '#5E5CE6',
+  clipAudio: '#32D74B',
+  clipOverlay: '#FF9F0A',
+  clipSelected: '#0A84FF',
+  clipHover: 'rgba(10, 132, 255, 0.15)',
+  trackBackground: '#2C2C2E',
+  trackBorder: '#48484A',
+  timelineGrid: '#3A3A3C',
+  timelineRuler: '#1C1C1E',
+  waveform: '#32D74B',
 
   // Video Player
   playerControls: 'rgba(0, 0, 0, 0.7)',
-  progressBar: '#007AFF',
-  progressBuffer: '#D1D1D6',
+  progressBar: '#0A84FF',
+  progressBuffer: '#48484A',
 } as const;
 
 export const SPACING = {
