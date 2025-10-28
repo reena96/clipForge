@@ -36,7 +36,7 @@ export function DraggableClip({ clip, zoom }: DraggableClipProps) {
     left: `${left}px`,
     width: `${width}px`,
     top: `${top}px`,
-    opacity: isDragging ? 0.7 : 1,
+    opacity: isDragging ? 0 : 1, // Hide original during drag (DragOverlay shows ghost)
   };
 
   return (
