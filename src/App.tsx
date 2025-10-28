@@ -15,7 +15,7 @@ function App() {
     useTimelineStore();
   const { playhead, zoom, clips } = useTimelineStore((state) => state.history.present);
 
-  // Add demo clips on mount
+  // Add demo clips on mount (only once)
   useEffect(() => {
     if (clips.length === 0) {
       addClip({
@@ -46,7 +46,8 @@ function App() {
         trimEnd: 0,
       });
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Run only once on mount
 
   // Keyboard shortcuts
   const shortcuts: Shortcut[] = [
