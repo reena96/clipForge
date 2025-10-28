@@ -227,6 +227,32 @@ const EXPORT_PRESETS = {
 
 ---
 
+## 🔀 Git Branch Setup
+
+**IMPORTANT:** Before starting any work, create a feature branch for this PR.
+
+```bash
+# Ensure you're on main and up to date
+git checkout main
+git pull origin main
+
+# Create and switch to PR branch
+git checkout -b pr5-export
+
+# Verify you're on the correct branch
+git branch
+# Should show: * pr5-export
+```
+
+**Why use feature branches?**
+- ✅ Isolates work in progress from main branch
+- ✅ Allows code review via pull request before merging
+- ✅ Easy to abandon or restart if needed
+- ✅ Keeps main branch stable and deployable
+- ✅ Enables parallel work on multiple PRs
+
+---
+
 ## ✅ Task Breakdown
 
 ### **Task 1: Export State Management**
@@ -649,7 +675,7 @@ export function ExportDialog({ onClose }: ExportDialogProps) {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.6);
+  background-color: var(--color-overlay-dark);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -925,7 +951,7 @@ export function ExportProgress() {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.8);
+  background-color: var(--color-overlay-darker);
   display: flex;
   align-items: center;
   justify-content: center;

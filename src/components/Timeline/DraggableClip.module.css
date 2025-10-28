@@ -1,0 +1,103 @@
+/**
+ * DraggableClip Styles (Final Cut Pro inspired)
+ *
+ * Professional clip styling with gradients, shadows, and smooth animations.
+ * Uses design system tokens for consistent styling.
+ */
+
+.clip {
+  position: absolute;
+  height: 52px; /* 60px track - 8px padding */
+
+  /* FCP-style gradient background using design tokens */
+  background: linear-gradient(180deg,
+    var(--color-clip-video-light) 0%,
+    var(--color-clip-video-dark) 100%
+  );
+
+  /* Subtle inner shadow for depth */
+  box-shadow: var(--shadow-clip),
+              inset 0 1px 0 var(--color-white-10);
+
+  border: none;  /* Remove border, use box-shadow instead */
+  border-radius: var(--radius-md);
+  cursor: grab;
+
+  /* Smooth animations */
+  transition:
+    opacity var(--transition-fast) var(--easing-out),
+    transform var(--transition-fast) var(--easing-out),
+    box-shadow var(--transition-fast) var(--easing-out),
+    background var(--transition-fast) var(--easing-out);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  overflow: hidden;
+
+  /* Subtle texture overlay */
+  position: relative;
+}
+
+/* Subtle pattern overlay for visual interest */
+.clip::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 2px,
+    var(--color-clip-pattern) 2px,
+    var(--color-clip-pattern) 4px
+  );
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.clip:hover {
+  /* Brighten on hover using design tokens */
+  background: linear-gradient(180deg,
+    var(--color-clip-video-hover-light) 0%,
+    var(--color-clip-video-hover-dark) 100%
+  );
+
+  /* Enhanced shadow with glow */
+  box-shadow:
+    var(--shadow-md),
+    0 0 0 1px var(--color-white-15),
+    0 0 15px var(--color-clip-video-glow);
+
+  /* Subtle lift */
+  transform: translateY(-1px);
+}
+
+.clip:active {
+  cursor: grabbing;
+}
+
+.clipLabel {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-white);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px var(--color-black-30);
+  position: relative;
+  z-index: 1;
+}
+
+.clipDuration {
+  font-size: var(--font-size-xs);
+  color: var(--color-white-80);
+  font-family: var(--font-family-mono);
+  margin-top: 2px;
+  text-shadow: 0 1px 2px var(--color-black-30);
+  position: relative;
+  z-index: 1;
+}

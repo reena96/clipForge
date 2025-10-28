@@ -1,0 +1,44 @@
+/**
+ * ZoomControls Styles
+ *
+ * Styles for zoom control buttons.
+ * Uses design system tokens for consistent styling.
+ */
+
+.zoomControls {
+  display: flex;
+  gap: var(--spacing-xs);
+  align-items: center;
+}
+
+.button,
+.fitButton {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background-color: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  cursor: pointer;
+  transition: background-color var(--transition-fast) var(--easing-default);
+  font-weight: var(--font-weight-medium);
+}
+
+.button:hover,
+.fitButton:hover {
+  background-color: var(--color-primary-light);
+}
+
+.button:active,
+.fitButton:active {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.zoomLevel {
+  font-size: var(--font-size-sm);
+  font-family: var(--font-family-mono);
+  color: var(--color-text-secondary);
+  min-width: 60px;
+  text-align: center;
+}

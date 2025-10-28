@@ -63,6 +63,12 @@ src/
   --color-error: #FF3B30;             /* Error states */
   --color-info: #5AC8FA;              /* Info states */
 
+  /* Overlays & Backdrops */
+  --color-overlay-light: rgba(0, 0, 0, 0.3);   /* Light overlay (30% opacity) */
+  --color-overlay-medium: rgba(0, 0, 0, 0.5);  /* Medium overlay (50% opacity) */
+  --color-overlay-dark: rgba(0, 0, 0, 0.6);    /* Dark overlay (60% opacity) */
+  --color-overlay-darker: rgba(0, 0, 0, 0.8);  /* Darker overlay (80% opacity) */
+
   /* Timeline-Specific Colors */
   --color-playhead: #FF3B30;          /* Red playhead indicator */
   --color-clip-selected: #007AFF;     /* Selected clip border */
@@ -217,6 +223,12 @@ export const COLORS = {
   success: '#34C759',
   warning: '#FF9500',
   error: '#FF3B30',
+
+  // Overlays
+  overlayLight: 'rgba(0, 0, 0, 0.3)',
+  overlayMedium: 'rgba(0, 0, 0, 0.5)',
+  overlayDark: 'rgba(0, 0, 0, 0.6)',
+  overlayDarker: 'rgba(0, 0, 0, 0.8)',
 
   // Timeline-specific
   playhead: '#FF3B30',

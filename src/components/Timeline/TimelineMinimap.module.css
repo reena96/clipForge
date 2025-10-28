@@ -1,0 +1,25 @@
+/**
+ * TimelineMinimap Styles
+ *
+ * Styles for the timeline minimap overview.
+ * Uses design system tokens for consistent styling.
+ */
+
+.minimap {
+  width: 100%;
+  height: 40px;
+  background-color: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: block;
+  transition: box-shadow var(--transition-fast) var(--easing-default);
+}
+
+.minimap:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.minimap:active {
+  cursor: grabbing;
+}

@@ -675,7 +675,7 @@ clipForge/
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: var(--color-overlay-medium);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -837,11 +837,38 @@ clipForge/
 
 ---
 
-## 💾 Git Commit
+## 🔀 Git Branch Setup
+
+**Before starting work, create a feature branch:**
+
+```bash
+# Ensure you're on main and up to date
+git checkout main
+git pull origin main
+
+# Create and switch to PR branch
+git checkout -b pr1-foundation-setup
+
+# Verify you're on the correct branch
+git branch
+# Should show: * pr1-foundation-setup
+```
+
+**Why use feature branches?**
+- ✅ Isolates work in progress
+- ✅ Allows code review before merging
+- ✅ Easy to abandon if needed
+- ✅ Keeps main branch stable
+- ✅ Enables parallel work on multiple PRs
+
+---
+
+## 💾 Git Commit & Push
 
 **When ready to commit:**
 
 ```bash
+# Commit your changes
 git add .
 git commit -m "feat(foundation): Electron + React + Vite setup with auto-save and keyboard system
 

@@ -1,0 +1,29 @@
+/**
+ * TimelineControls Styles
+ *
+ * Styles for timeline control panel.
+ * Uses design system tokens for consistent styling.
+ */
+
+.controls {
+  display: flex;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  align-items: center;
+}
+
+.frameCounter,
+.timecode,
+.duration {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.timecode {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}

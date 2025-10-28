@@ -9,45 +9,71 @@
 
 :root {
   /* ========================================
-     PRIMARY COLORS
+     PRIMARY COLORS (Final Cut Pro inspired)
      ======================================== */
-  --color-primary: #007AFF;          /* Blue - primary actions, links */
-  --color-primary-hover: #0051D5;    /* Darker blue - hover states */
-  --color-primary-light: #E5F2FF;    /* Light blue - backgrounds, highlights */
+  --color-primary: #0A84FF;          /* Bright blue - primary actions */
+  --color-primary-hover: #409CFF;    /* Lighter blue - hover states */
+  --color-primary-light: #1E3A5F;    /* Dark blue - backgrounds, highlights */
+  --color-accent: #5E5CE6;           /* Purple accent */
+  --color-accent-green: #32D74B;     /* Green accent */
 
   /* ========================================
-     NEUTRAL COLORS
+     NEUTRAL COLORS (Dark theme)
      ======================================== */
-  --color-background: #FFFFFF;        /* Main app background */
-  --color-surface: #F5F5F7;          /* Card/panel backgrounds */
-  --color-surface-elevated: #FFFFFF;  /* Elevated surfaces (modals, dropdowns) */
-  --color-border: #D1D1D6;           /* Borders and dividers */
+  --color-background: #1C1C1E;        /* Main app background - nearly black */
+  --color-surface: #2C2C2E;          /* Card/panel backgrounds */
+  --color-surface-elevated: #3A3A3C;  /* Elevated surfaces (modals, dropdowns) */
+  --color-surface-dark: #000000;      /* True black for contrast */
+  --color-border: #48484A;           /* Borders and dividers */
 
   /* ========================================
-     TEXT COLORS
+     TEXT COLORS (Dark theme)
      ======================================== */
-  --color-text-primary: #000000;      /* Primary text */
-  --color-text-secondary: #6E6E73;    /* Secondary text, labels */
-  --color-text-tertiary: #AEAEB2;     /* Disabled text, placeholders */
-  --color-text-inverse: #FFFFFF;      /* Text on dark backgrounds */
+  --color-text-primary: #FFFFFF;      /* Primary text */
+  --color-text-secondary: #EBEBF5;    /* Secondary text, labels */
+  --color-text-tertiary: #ABABAB;     /* Disabled text, placeholders */
+  --color-text-inverse: #000000;      /* Text on light backgrounds */
 
   /* ========================================
      SEMANTIC COLORS
      ======================================== */
-  --color-success: #34C759;           /* Success states, confirmations */
-  --color-warning: #FF9500;           /* Warning states, cautions */
-  --color-error: #FF3B30;             /* Error states, destructive actions */
-  --color-info: #5AC8FA;              /* Info states, helpful messages */
+  --color-success: #32D74B;           /* Success states, confirmations */
+  --color-warning: #FF9F0A;           /* Warning states, cautions */
+  --color-error: #FF453A;             /* Error states, destructive actions */
+  --color-info: #64D2FF;              /* Info states, helpful messages */
 
   /* ========================================
-     TIMELINE-SPECIFIC COLORS
+     TIMELINE-SPECIFIC COLORS (FCP style)
      ======================================== */
-  --color-playhead: #FF3B30;          /* Red playhead indicator */
-  --color-clip-selected: #007AFF;     /* Selected clip border */
-  --color-clip-hover: #E5F2FF;        /* Clip hover background */
-  --color-track-background: #F5F5F7;  /* Timeline track background */
-  --color-timeline-grid: #E5E5EA;     /* Timeline grid lines */
-  --color-waveform: #007AFF;          /* Audio waveform color */
+  --color-playhead: #FF453A;          /* Red playhead indicator */
+  --color-playhead-shadow: rgba(255, 69, 58, 0.5);  /* Playhead glow shadow */
+  --color-clip-video: #5E5CE6;        /* Video clip - purple/blue */
+  --color-clip-video-light: rgba(94, 92, 230, 0.9);   /* Clip gradient top */
+  --color-clip-video-dark: rgba(94, 92, 230, 0.7);    /* Clip gradient bottom */
+  --color-clip-video-hover-light: rgba(94, 92, 230, 1);     /* Hover gradient top */
+  --color-clip-video-hover-dark: rgba(94, 92, 230, 0.85);   /* Hover gradient bottom */
+  --color-clip-video-glow: rgba(94, 92, 230, 0.4);          /* Clip hover glow */
+  --color-clip-audio: #32D74B;        /* Audio clip - green */
+  --color-clip-overlay: #FF9F0A;      /* Overlay track - orange */
+  --color-clip-selected: #0A84FF;     /* Selected clip border - bright blue */
+  --color-clip-hover: rgba(10, 132, 255, 0.15);  /* Clip hover background */
+  --color-clip-pattern: rgba(0, 0, 0, 0.03);     /* Clip texture pattern */
+  --color-track-background: #2C2C2E;  /* Timeline track background */
+  --color-track-border: #48484A;      /* Track separator */
+  --color-timeline-grid: #3A3A3C;     /* Timeline grid lines */
+  --color-timeline-ruler: #1C1C1E;    /* Timeline ruler background */
+  --color-waveform: #32D74B;          /* Audio waveform color */
+
+  /* White overlays with transparency */
+  --color-white: #FFFFFF;
+  --color-white-10: rgba(255, 255, 255, 0.1);
+  --color-white-15: rgba(255, 255, 255, 0.15);
+  --color-white-30: rgba(255, 255, 255, 0.3);
+  --color-white-80: rgba(255, 255, 255, 0.8);
+
+  /* Black overlays with transparency */
+  --color-black-30: rgba(0, 0, 0, 0.3);
+  --color-black-50: rgba(0, 0, 0, 0.5);  /* Modal backdrop */
 
   /* ========================================
      VIDEO PLAYER COLORS
@@ -121,12 +147,14 @@
   --radius-full: 9999px; /* Circular - avatars, pills */
 
   /* ========================================
-     SHADOWS
+     SHADOWS (Enhanced for dark theme)
      ======================================== */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
-  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 20px 30px rgba(0, 0, 0, 0.6);
+  --shadow-glow: 0 0 20px rgba(10, 132, 255, 0.3);  /* Blue glow for highlights */
+  --shadow-clip: 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);  /* Clip shadow with subtle border */
 
   /* ========================================
      Z-INDEX SCALE
