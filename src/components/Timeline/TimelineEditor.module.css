@@ -12,8 +12,10 @@
   padding: var(--spacing-md);
   background-color: var(--color-surface-dark);
   border-radius: var(--radius-lg);
-  overflow-x: auto;
+  overflow: auto;
   box-shadow: var(--shadow-xl);
+  flex: 1;
+  min-height: 0;
 }
 
 .trackLabels {

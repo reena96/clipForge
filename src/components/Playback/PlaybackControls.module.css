@@ -1,0 +1,118 @@
+.controls {
+  display: flex;
+  gap: var(--spacing-md);
+  align-items: center;
+  padding: var(--spacing-md);
+  background: linear-gradient(180deg,
+    rgba(44, 44, 46, 0.95) 0%,
+    rgba(28, 28, 30, 0.98) 100%
+  );
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border-top: 1px solid rgba(72, 72, 74, 0.3);
+  box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.3);
+}
+
+.playButton {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg,
+    var(--color-primary) 0%,
+    #0066CC 100%
+  );
+  color: var(--color-text-primary);
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-lg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast) var(--easing-default);
+  flex-shrink: 0;
+  box-shadow:
+    0 4px 12px rgba(10, 132, 255, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+  position: relative;
+  overflow: hidden;
+}
+
+.playButton::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.playButton:hover {
+  transform: scale(1.05);
+  box-shadow:
+    0 6px 20px rgba(10, 132, 255, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+}
+
+.playButton:hover::before {
+  opacity: 1;
+}
+
+.playButton:active {
+  transform: scale(0.98);
+}
+
+.speedControl {
+  display: flex;
+  gap: var(--spacing-xs);
+  align-items: center;
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+.speedSelect {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: rgba(58, 58, 60, 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(72, 72, 74, 0.5);
+  border-radius: 8px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast) var(--easing-default);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.speedSelect:hover {
+  border-color: var(--color-primary);
+  background: rgba(58, 58, 60, 0.95);
+  box-shadow:
+    0 2px 12px rgba(10, 132, 255, 0.2),
+    0 0 0 1px rgba(10, 132, 255, 0.3);
+}
+
+.speedSelect:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  background: rgba(58, 58, 60, 1);
+  box-shadow:
+    0 0 0 3px rgba(10, 132, 255, 0.25),
+    0 4px 16px rgba(10, 132, 255, 0.3);
+}
+
+.speedIndicator {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-style: italic;
+  margin-left: auto;
+}

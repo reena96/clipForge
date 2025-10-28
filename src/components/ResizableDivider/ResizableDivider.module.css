@@ -1,0 +1,98 @@
+.divider {
+  position: relative;
+  height: 12px;
+  flex-shrink: 0;
+  cursor: ns-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: background-color var(--transition-fast);
+  user-select: none;
+}
+
+.divider:hover {
+  background: linear-gradient(180deg,
+    rgba(10, 132, 255, 0.1) 0%,
+    rgba(10, 132, 255, 0.2) 50%,
+    rgba(10, 132, 255, 0.1) 100%
+  );
+}
+
+.divider.dragging {
+  background: linear-gradient(180deg,
+    rgba(10, 132, 255, 0.2) 0%,
+    rgba(10, 132, 255, 0.4) 50%,
+    rgba(10, 132, 255, 0.2) 100%
+  );
+}
+
+.handle {
+  position: relative;
+  width: 48px;
+  height: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: rgba(72, 72, 74, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all var(--transition-fast) var(--easing-default);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.divider:hover .handle {
+  background: rgba(10, 132, 255, 0.5);
+  box-shadow:
+    0 0 16px rgba(10, 132, 255, 0.4),
+    0 2px 8px rgba(0, 0, 0, 0.4);
+  transform: scaleX(1.2);
+}
+
+.divider.dragging .handle {
+  background: var(--color-primary);
+  box-shadow:
+    0 0 24px rgba(10, 132, 255, 0.6),
+    0 4px 12px rgba(0, 0, 0, 0.5);
+  transform: scaleX(1.4) scaleY(1.5);
+}
+
+.handleBar {
+  width: 20px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 1px;
+  position: relative;
+}
+
+.handleBar::before,
+.handleBar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 1px;
+}
+
+.handleBar::before {
+  top: -4px;
+}
+
+.handleBar::after {
+  top: 4px;
+}
+
+.divider:hover .handleBar,
+.divider:hover .handleBar::before,
+.divider:hover .handleBar::after {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.divider.dragging .handleBar,
+.divider.dragging .handleBar::before,
+.divider.dragging .handleBar::after {
+  background: rgba(255, 255, 255, 1);
+}
