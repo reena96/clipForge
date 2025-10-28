@@ -42,16 +42,33 @@ export const COLORS = {
 
   // Timeline-Specific
   playhead: '#FF453A',
+  playheadShadow: 'rgba(255, 69, 58, 0.5)',
   clipVideo: '#5E5CE6',
+  clipVideoLight: 'rgba(94, 92, 230, 0.9)',
+  clipVideoDark: 'rgba(94, 92, 230, 0.7)',
+  clipVideoHoverLight: 'rgba(94, 92, 230, 1)',
+  clipVideoHoverDark: 'rgba(94, 92, 230, 0.85)',
+  clipVideoGlow: 'rgba(94, 92, 230, 0.4)',
   clipAudio: '#32D74B',
   clipOverlay: '#FF9F0A',
   clipSelected: '#0A84FF',
   clipHover: 'rgba(10, 132, 255, 0.15)',
+  clipPattern: 'rgba(0, 0, 0, 0.03)',
   trackBackground: '#2C2C2E',
   trackBorder: '#48484A',
   timelineGrid: '#3A3A3C',
   timelineRuler: '#1C1C1E',
   waveform: '#32D74B',
+
+  // White overlays
+  white: '#FFFFFF',
+  white10: 'rgba(255, 255, 255, 0.1)',
+  white15: 'rgba(255, 255, 255, 0.15)',
+  white30: 'rgba(255, 255, 255, 0.3)',
+  white80: 'rgba(255, 255, 255, 0.8)',
+
+  // Black overlays
+  black30: 'rgba(0, 0, 0, 0.3)',
 
   // Video Player
   playerControls: 'rgba(0, 0, 0, 0.7)',

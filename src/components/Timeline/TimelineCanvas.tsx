@@ -151,7 +151,7 @@ export function TimelineCanvas() {
     const x = playhead * zoom;
 
     // Playhead shadow for depth
-    ctx.shadowColor = 'rgba(255, 69, 58, 0.5)';
+    ctx.shadowColor = COLORS.playheadShadow;
     ctx.shadowBlur = 8;
     ctx.shadowOffsetY = 0;
 
@@ -185,7 +185,7 @@ export function TimelineCanvas() {
     ctx.fill();
 
     // White highlight on handle
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.fillStyle = COLORS.white30;
     ctx.fillRect(x - handleWidth / 2 + 1, 1, handleWidth - 2, 2);
   };
 

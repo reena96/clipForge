@@ -46,16 +46,34 @@
      TIMELINE-SPECIFIC COLORS (FCP style)
      ======================================== */
   --color-playhead: #FF453A;          /* Red playhead indicator */
+  --color-playhead-shadow: rgba(255, 69, 58, 0.5);  /* Playhead glow shadow */
   --color-clip-video: #5E5CE6;        /* Video clip - purple/blue */
+  --color-clip-video-light: rgba(94, 92, 230, 0.9);   /* Clip gradient top */
+  --color-clip-video-dark: rgba(94, 92, 230, 0.7);    /* Clip gradient bottom */
+  --color-clip-video-hover-light: rgba(94, 92, 230, 1);     /* Hover gradient top */
+  --color-clip-video-hover-dark: rgba(94, 92, 230, 0.85);   /* Hover gradient bottom */
+  --color-clip-video-glow: rgba(94, 92, 230, 0.4);          /* Clip hover glow */
   --color-clip-audio: #32D74B;        /* Audio clip - green */
   --color-clip-overlay: #FF9F0A;      /* Overlay track - orange */
   --color-clip-selected: #0A84FF;     /* Selected clip border - bright blue */
   --color-clip-hover: rgba(10, 132, 255, 0.15);  /* Clip hover background */
+  --color-clip-pattern: rgba(0, 0, 0, 0.03);     /* Clip texture pattern */
   --color-track-background: #2C2C2E;  /* Timeline track background */
   --color-track-border: #48484A;      /* Track separator */
   --color-timeline-grid: #3A3A3C;     /* Timeline grid lines */
   --color-timeline-ruler: #1C1C1E;    /* Timeline ruler background */
   --color-waveform: #32D74B;          /* Audio waveform color */
+
+  /* White overlays with transparency */
+  --color-white: #FFFFFF;
+  --color-white-10: rgba(255, 255, 255, 0.1);
+  --color-white-15: rgba(255, 255, 255, 0.15);
+  --color-white-30: rgba(255, 255, 255, 0.3);
+  --color-white-80: rgba(255, 255, 255, 0.8);
+
+  /* Black overlays with transparency */
+  --color-black-30: rgba(0, 0, 0, 0.3);
+  --color-black-50: rgba(0, 0, 0, 0.5);  /* Modal backdrop */
 
   /* ========================================
      VIDEO PLAYER COLORS

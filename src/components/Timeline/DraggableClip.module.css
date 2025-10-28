@@ -9,15 +9,15 @@
   position: absolute;
   height: 52px; /* 60px track - 8px padding */
 
-  /* FCP-style gradient background */
+  /* FCP-style gradient background using design tokens */
   background: linear-gradient(180deg,
-    rgba(94, 92, 230, 0.9) 0%,
-    rgba(94, 92, 230, 0.7) 100%
+    var(--color-clip-video-light) 0%,
+    var(--color-clip-video-dark) 100%
   );
 
   /* Subtle inner shadow for depth */
   box-shadow: var(--shadow-clip),
-              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+              inset 0 1px 0 var(--color-white-10);
 
   border: none;  /* Remove border, use box-shadow instead */
   border-radius: var(--radius-md);
@@ -52,25 +52,25 @@
     90deg,
     transparent,
     transparent 2px,
-    rgba(0, 0, 0, 0.03) 2px,
-    rgba(0, 0, 0, 0.03) 4px
+    var(--color-clip-pattern) 2px,
+    var(--color-clip-pattern) 4px
   );
   pointer-events: none;
   opacity: 0.5;
 }
 
 .clip:hover {
-  /* Brighten on hover */
+  /* Brighten on hover using design tokens */
   background: linear-gradient(180deg,
-    rgba(94, 92, 230, 1) 0%,
-    rgba(94, 92, 230, 0.85) 100%
+    var(--color-clip-video-hover-light) 0%,
+    var(--color-clip-video-hover-dark) 100%
   );
 
   /* Enhanced shadow with glow */
   box-shadow:
     var(--shadow-md),
-    0 0 0 1px rgba(255, 255, 255, 0.15),
-    0 0 15px rgba(94, 92, 230, 0.4);
+    0 0 0 1px var(--color-white-15),
+    0 0 15px var(--color-clip-video-glow);
 
   /* Subtle lift */
   transform: translateY(-1px);
@@ -83,21 +83,21 @@
 .clipLabel {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  color: #FFFFFF;  /* White text for contrast */
+  color: var(--color-white);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);  /* Subtle shadow for readability */
+  text-shadow: 0 1px 2px var(--color-black-30);
   position: relative;
   z-index: 1;
 }
 
 .clipDuration {
   font-size: var(--font-size-xs);
-  color: rgba(255, 255, 255, 0.8);  /* Slightly transparent white */
+  color: var(--color-white-80);
   font-family: var(--font-family-mono);
   margin-top: 2px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 1px 2px var(--color-black-30);
   position: relative;
   z-index: 1;
 }
