@@ -1,6 +1,7 @@
-const { ipcMain, dialog } = require('electron');
+const { ipcMain, dialog, shell } = require('electron');
 const fs = require('fs').promises;
 const path = require('path');
+const os = require('os');
 
 function setupIpcHandlers() {
   // Save project
@@ -46,6 +47,35 @@ function setupIpcHandlers() {
 
     if (result.canceled) return null;
     return result.filePath;
+  });
+
+  // Save recording
+  ipcMain.handle('save-recording', async (event, { buffer, filename }) => {
+    try {
+      // Save to user's Videos folder
+      const videosPath = path.join(os.homedir(), 'Videos', 'ClipForge');
+      await fs.mkdir(videosPath, { recursive: true });
+
+      const filePath = path.join(videosPath, filename);
+      const bufferData = Buffer.from(buffer);
+      await fs.writeFile(filePath, bufferData);
+
+      return filePath;
+    } catch (error) {
+      console.error('Failed to save recording:', error);
+      throw error;
+    }
+  });
+
+  // Show in Finder/Explorer
+  ipcMain.handle('show-in-finder', async (event, filePath) => {
+    try {
+      shell.showItemInFolder(filePath);
+      return { success: true };
+    } catch (error) {
+      console.error('Failed to show in finder:', error);
+      return { success: false, error: error.message };
+    }
   });
 }
 

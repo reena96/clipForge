@@ -1,0 +1,104 @@
+.toast {
+  position: fixed;
+  bottom: var(--spacing-lg);
+  right: var(--spacing-lg);
+  background: linear-gradient(135deg,
+    rgba(44, 44, 46, 0.98) 0%,
+    rgba(28, 28, 30, 0.95) 100%
+  );
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: var(--border-width-thin) solid var(--color-success);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  box-shadow:
+    var(--shadow-lg),
+    0 0 0 1px rgba(50, 215, 75, 0.2) inset,
+    0 0 20px rgba(50, 215, 75, 0.2);
+  display: flex;
+  gap: var(--spacing-md);
+  align-items: center;
+  z-index: var(--z-index-toast);
+  min-width: 400px;
+  max-width: 500px;
+  animation: slideIn 0.3s var(--easing-default);
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.message {
+  flex: 1;
+  font-size: var(--font-size-md);
+  color: var(--color-text-primary);
+  margin: 0;
+  line-height: var(--line-height-normal);
+}
+
+.actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.actionButton {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: linear-gradient(135deg,
+    var(--color-primary) 0%,
+    rgba(10, 132, 255, 0.9) 100%
+  );
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: all var(--transition-fast) var(--easing-default);
+  white-space: nowrap;
+  box-shadow:
+    0 2px 8px rgba(10, 132, 255, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+}
+
+.actionButton:hover {
+  background: linear-gradient(135deg,
+    var(--color-primary-hover) 0%,
+    var(--color-primary) 100%
+  );
+  box-shadow:
+    0 4px 12px rgba(10, 132, 255, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+  transform: translateY(-1px);
+}
+
+.actionButton:active {
+  transform: translateY(0);
+}
+
+.closeButton {
+  background: none;
+  border: none;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-lg);
+  cursor: pointer;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition-fast) var(--easing-default);
+  flex-shrink: 0;
+}
+
+.closeButton:hover {
+  color: var(--color-text-primary);
+}
