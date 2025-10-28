@@ -86,10 +86,10 @@ export function VideoPlayer() {
         ref={videoRef}
         className={styles.video}
         // Source will be set dynamically based on timeline clips
-        // Using sample video with proper CORS headers
+        // Using Big Buck Bunny sample video
       >
         <source
-          src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+          src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
           type="video/mp4"
         />
         Your browser does not support the video tag.
