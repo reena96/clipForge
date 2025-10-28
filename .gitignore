@@ -1,1 +1,8 @@
 node_modules
+
+# macOS system files
+.DS_Store
+**/.DS_Store
+
+# Test/inspiration files
+inspiration/
