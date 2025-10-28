@@ -101,7 +101,7 @@ export function TimelineEditor() {
         <DragOverlay>
           {activeClip && (
             <div className={styles.dragGhost}>
-              <DraggableClip clip={activeClip} zoom={zoom} />
+              <DraggableClip clip={activeClip} zoom={zoom} isOverlay={true} />
             </div>
           )}
         </DragOverlay>

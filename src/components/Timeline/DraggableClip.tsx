@@ -7,6 +7,7 @@ import styles from './DraggableClip.module.css';
 interface DraggableClipProps {
   clip: TimelineClip;
   zoom: number;
+  isOverlay?: boolean; // True when rendered in DragOverlay
 }
 
 /**
@@ -20,7 +21,7 @@ interface DraggableClipProps {
  * - 70% opacity ghost preview during drag
  * - Smooth transitions
  */
-export function DraggableClip({ clip, zoom }: DraggableClipProps) {
+export function DraggableClip({ clip, zoom, isOverlay = false }: DraggableClipProps) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: clip.id,
     data: { clip },
@@ -28,24 +29,28 @@ export function DraggableClip({ clip, zoom }: DraggableClipProps) {
 
   const effectiveDuration = clip.duration - clip.trimStart - clip.trimEnd;
   const width = effectiveDuration * zoom;
-  const left = clip.startTime * zoom;
-  const top = clip.trackId === 'main' ? 4 : SPACING.timelineTrackHeight + 4;
+
+  // When in DragOverlay, don't apply positioning - DragOverlay handles it
+  const left = isOverlay ? 0 : clip.startTime * zoom;
+  const top = isOverlay ? 0 : (clip.trackId === 'main' ? 4 : SPACING.timelineTrackHeight + 4);
 
   const style: React.CSSProperties = {
-    transform: CSS.Translate.toString(transform),
-    left: `${left}px`,
+    // Don't apply transform when dragging or in overlay - DragOverlay handles it
+    transform: (isDragging || isOverlay) ? undefined : CSS.Translate.toString(transform),
+    position: isOverlay ? 'relative' : 'absolute',
+    left: isOverlay ? undefined : `${left}px`,
     width: `${width}px`,
-    top: `${top}px`,
+    top: isOverlay ? undefined : `${top}px`,
     opacity: isDragging ? 0 : 1, // Hide original during drag (DragOverlay shows ghost)
   };
 
   return (
     <div
-      ref={setNodeRef}
+      ref={isOverlay ? undefined : setNodeRef}
       className={styles.clip}
       style={style}
-      {...listeners}
-      {...attributes}
+      {...(isOverlay ? {} : listeners)}
+      {...(isOverlay ? {} : attributes)}
     >
       <span className={styles.clipLabel}>
         {clip.mediaId.substring(0, 20)}

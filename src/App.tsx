@@ -20,9 +20,30 @@ function App() {
 
   // Add demo clips on mount (only once, even in React strict mode)
   useEffect(() => {
-    if (!demoClipsInitialized.current && clips.length === 0) {
-      demoClipsInitialized.current = true;
+    console.log('[App] useEffect running, demoClipsInitialized:', demoClipsInitialized.current, 'clips.length:', clips.length);
 
+    if (demoClipsInitialized.current) {
+      console.log('[App] Already initialized, skipping');
+      return; // Already initialized, skip entirely
+    }
+
+    demoClipsInitialized.current = true;
+    console.log('[App] Setting demoClipsInitialized to true');
+
+    // Check for duplicate clips (from old localStorage/recovery data)
+    const clipIds = clips.map(c => c.id);
+    const hasDuplicates = clipIds.length !== new Set(clipIds).size;
+
+    if (hasDuplicates) {
+      console.warn('[App] Duplicate clips detected! Clearing localStorage and reloading...');
+      localStorage.clear();
+      window.location.reload();
+      return;
+    }
+
+    // Only add clips if none exist
+    if (clips.length === 0) {
+      console.log('[App] Adding demo clips');
       addClip({
         id: 'clip-1',
         mediaId: 'demo-video-1',
@@ -50,9 +71,16 @@ function App() {
         trimStart: 0,
         trimEnd: 0,
       });
+    } else {
+      console.log('[App] Clips already exist, not adding');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Run only once on mount
+
+  // Debug: log clips whenever they change
+  useEffect(() => {
+    console.log('[App] Clips updated:', clips.length, clips);
+  }, [clips]);
 
   // Keyboard shortcuts
   const shortcuts: Shortcut[] = [
