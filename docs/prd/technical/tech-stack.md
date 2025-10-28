@@ -15,6 +15,7 @@ This document details the finalized technology choices for ClipForge, including 
 
 - [MASTER-PRD](../MASTER-PRD.md)
 - [Architecture](./architecture.md)
+- [Design System](./design-system.md) ← **UI/Theming Standards**
 - [FFmpeg Integration](./ffmpeg-integration.md)
 - [Phase 1: MVP](../phases/phase-1-mvp.md)
 
@@ -33,7 +34,7 @@ This document details the finalized technology choices for ClipForge, including 
 | 5. Build Tool | **Vite 5.x** | Fast HMR, modern bundling, excellent Electron support |
 | 6. Timeline UI | **DOM-based** | Faster MVP implementation, sufficient for 10+ clips |
 | 7. Drag & Drop | **@dnd-kit** | Modern, performant, accessible, TypeScript support |
-| 8. CSS Approach | **CSS Modules** | Scoped styling, simple Vite integration, no runtime cost |
+| 8. CSS Approach | **CSS Modules + Design System** | Centralized theming, scoped styling, no runtime cost |
 | 9. Video Player | **Video.js** | Feature-rich controls, consistent UI, excellent Chromium support |
 | 10. Packaging | **electron-builder** | Industry standard, supports macOS/Windows, auto-updates |
 
@@ -300,7 +301,47 @@ function Timeline() {
 
 ---
 
-### 9. Video Player: Video.js
+### 9. CSS Approach: CSS Modules + Design System
+
+**Why CSS Modules:**
+- **Scoped by default:** No global namespace pollution
+- **Type-safe:** TypeScript support via `.module.css`
+- **Zero runtime:** Styles compiled at build time
+- **Vite native:** First-class support, no configuration
+- **Component co-location:** CSS lives next to component
+
+**Design System Architecture:**
+- **Centralized theme:** All colors, spacing, typography in `src/styles/theme.css`
+- **CSS Custom Properties:** Used for all design tokens
+- **TypeScript constants:** `src/constants/theme.ts` for JS usage (canvas, calculations)
+- **Consistency enforced:** No hardcoded values allowed
+
+**See:** [Design System Documentation](./design-system.md) for complete theming guide
+
+**Example:**
+```css
+/* src/components/Timeline/Timeline.module.css */
+.timeline {
+  background-color: var(--color-surface);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+}
+
+.playhead {
+  background-color: var(--color-playhead);
+  z-index: var(--z-index-sticky);
+}
+```
+
+**Benefits:**
+- ✅ **Dark mode ready:** Change theme with CSS variable overrides
+- ✅ **Consistent:** All components use same design tokens
+- ✅ **Maintainable:** Update one place, changes everywhere
+- ✅ **Fast:** No runtime CSS-in-JS overhead
+
+---
+
+### 10. Video Player: Video.js
 
 **Why Video.js:**
 - **Feature-rich:** Play, pause, scrub, volume, fullscreen
@@ -336,7 +377,7 @@ function VideoPlayer({ src }) {
 
 ---
 
-### 10. Packaging: electron-builder
+### 11. Packaging: electron-builder
 
 **Why electron-builder:**
 - **Industry standard:** Used by most Electron apps

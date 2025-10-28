@@ -1,0 +1,156 @@
+/**
+ * ClipForge Design System - Theme Tokens
+ *
+ * IMPORTANT: All components MUST use these CSS custom properties.
+ * DO NOT hardcode colors, spacing, or other design values.
+ *
+ * See: docs/prd/technical/design-system.md for usage guidelines
+ */
+
+:root {
+  /* ========================================
+     PRIMARY COLORS
+     ======================================== */
+  --color-primary: #007AFF;          /* Blue - primary actions, links */
+  --color-primary-hover: #0051D5;    /* Darker blue - hover states */
+  --color-primary-light: #E5F2FF;    /* Light blue - backgrounds, highlights */
+
+  /* ========================================
+     NEUTRAL COLORS
+     ======================================== */
+  --color-background: #FFFFFF;        /* Main app background */
+  --color-surface: #F5F5F7;          /* Card/panel backgrounds */
+  --color-surface-elevated: #FFFFFF;  /* Elevated surfaces (modals, dropdowns) */
+  --color-border: #D1D1D6;           /* Borders and dividers */
+
+  /* ========================================
+     TEXT COLORS
+     ======================================== */
+  --color-text-primary: #000000;      /* Primary text */
+  --color-text-secondary: #6E6E73;    /* Secondary text, labels */
+  --color-text-tertiary: #AEAEB2;     /* Disabled text, placeholders */
+  --color-text-inverse: #FFFFFF;      /* Text on dark backgrounds */
+
+  /* ========================================
+     SEMANTIC COLORS
+     ======================================== */
+  --color-success: #34C759;           /* Success states, confirmations */
+  --color-warning: #FF9500;           /* Warning states, cautions */
+  --color-error: #FF3B30;             /* Error states, destructive actions */
+  --color-info: #5AC8FA;              /* Info states, helpful messages */
+
+  /* ========================================
+     TIMELINE-SPECIFIC COLORS
+     ======================================== */
+  --color-playhead: #FF3B30;          /* Red playhead indicator */
+  --color-clip-selected: #007AFF;     /* Selected clip border */
+  --color-clip-hover: #E5F2FF;        /* Clip hover background */
+  --color-track-background: #F5F5F7;  /* Timeline track background */
+  --color-timeline-grid: #E5E5EA;     /* Timeline grid lines */
+  --color-waveform: #007AFF;          /* Audio waveform color */
+
+  /* ========================================
+     VIDEO PLAYER COLORS
+     ======================================== */
+  --color-player-controls: rgba(0, 0, 0, 0.7);  /* Player control bar */
+  --color-progress-bar: #007AFF;                 /* Video progress */
+  --color-progress-buffer: #D1D1D6;              /* Buffered indicator */
+
+  /* ========================================
+     SPACING SCALE (Base: 4px)
+     ======================================== */
+  --spacing-xs: 4px;      /* Extra small - icon padding, minimal gaps */
+  --spacing-sm: 8px;      /* Small - compact padding, tight layouts */
+  --spacing-md: 16px;     /* Medium - default padding, standard gaps */
+  --spacing-lg: 24px;     /* Large - section spacing, generous padding */
+  --spacing-xl: 32px;     /* Extra large - major sections */
+  --spacing-2xl: 48px;    /* 2X large - page margins, hero sections */
+  --spacing-3xl: 64px;    /* 3X large - extra spacing */
+
+  /* ========================================
+     COMPONENT-SPECIFIC SPACING
+     ======================================== */
+  --spacing-timeline-track-height: 60px;
+  --spacing-timeline-padding: 16px;
+  --spacing-clip-padding: 8px;
+  --spacing-toolbar-height: 48px;
+  --spacing-sidebar-width: 280px;
+
+  /* ========================================
+     TYPOGRAPHY
+     ======================================== */
+
+  /* Font Families */
+  --font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                       Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-family-mono: 'SF Mono', Monaco, 'Courier New', monospace;
+
+  /* Font Sizes */
+  --font-size-xs: 11px;     /* Captions, timestamps */
+  --font-size-sm: 13px;     /* Small text, labels */
+  --font-size-base: 15px;   /* Body text */
+  --font-size-md: 17px;     /* Subheadings */
+  --font-size-lg: 20px;     /* Headings */
+  --font-size-xl: 24px;     /* Large headings */
+  --font-size-2xl: 32px;    /* Hero text */
+
+  /* Font Weights */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Line Heights */
+  --line-height-tight: 1.2;    /* Headings, tight text */
+  --line-height-normal: 1.5;   /* Body text */
+  --line-height-relaxed: 1.75; /* Long-form content */
+
+  /* ========================================
+     BORDERS & RADIUS
+     ======================================== */
+
+  /* Border Widths */
+  --border-width-thin: 1px;
+  --border-width-medium: 2px;
+  --border-width-thick: 3px;
+
+  /* Border Radius */
+  --radius-sm: 4px;      /* Small elements - buttons, inputs */
+  --radius-md: 8px;      /* Medium elements - cards */
+  --radius-lg: 12px;     /* Large elements - modals, panels */
+  --radius-full: 9999px; /* Circular - avatars, pills */
+
+  /* ========================================
+     SHADOWS
+     ======================================== */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+
+  /* ========================================
+     Z-INDEX SCALE
+     ======================================== */
+  --z-index-base: 1;           /* Default layer */
+  --z-index-dropdown: 100;     /* Dropdowns, menus */
+  --z-index-sticky: 200;       /* Sticky headers, playhead */
+  --z-index-modal-backdrop: 300; /* Modal backdrops */
+  --z-index-modal: 400;        /* Modals, dialogs */
+  --z-index-popover: 500;      /* Popovers, tooltips */
+  --z-index-toast: 600;        /* Toast notifications */
+
+  /* ========================================
+     TRANSITIONS
+     ======================================== */
+
+  /* Durations */
+  --transition-fast: 150ms;
+  --transition-base: 250ms;
+  --transition-slow: 350ms;
+
+  /* Easing Functions */
+  --easing-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --easing-in: cubic-bezier(0.4, 0, 1, 1);
+  --easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
