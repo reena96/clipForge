@@ -86,15 +86,10 @@ export function VideoPlayer() {
         ref={videoRef}
         className={styles.video}
         // Source will be set dynamically based on timeline clips
-        // For now, using alternative reliable demo video
-        crossOrigin="anonymous"
+        // Using sample video with proper CORS headers
       >
         <source
-          src="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4"
-          type="video/mp4"
-        />
-        <source
-          src="https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+          src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
           type="video/mp4"
         />
         Your browser does not support the video tag.
