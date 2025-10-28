@@ -1,0 +1,48 @@
+/**
+ * DraggableClip Styles
+ *
+ * Styles for draggable clip elements on the timeline.
+ * Uses design system tokens for consistent styling.
+ */
+
+.clip {
+  position: absolute;
+  height: 52px; /* 60px track - 8px padding */
+  background-color: var(--color-primary-light);
+  border: var(--border-width-thick) solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  transition: opacity var(--transition-fast) var(--easing-default),
+              box-shadow var(--transition-fast) var(--easing-default);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.clip:hover {
+  background-color: var(--color-clip-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.clip:active {
+  cursor: grabbing;
+}
+
+.clipLabel {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clipDuration {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-mono);
+  margin-top: var(--spacing-xs);
+}

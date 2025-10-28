@@ -1,0 +1,25 @@
+/**
+ * TimelineCanvas Styles
+ *
+ * Styles for the HTML5 canvas-based timeline visualization.
+ * Uses design system tokens for all spacing and colors.
+ */
+
+.container {
+  background-color: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  width: 100%;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  image-rendering: pixelated; /* Ensure crisp rendering */
+}
+
+.canvas:hover {
+  cursor: pointer;
+}
