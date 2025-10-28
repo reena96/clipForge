@@ -515,7 +515,468 @@ const TimelineClip = React.memo(({ clip }) => {
 - [ ] Toggle snap on/off
 - [ ] Playhead moves smoothly during playback
 - [ ] Timeline scrolls to follow playhead
-- [ ] Undo/redo clip operations (Phase 3)
+- [ ] Undo/redo clip operations (Phase 2)
+- [ ] Timeline minimap shows full project (Phase 2)
+- [ ] Frame-by-frame stepping with arrow keys (Phase 2)
+- [ ] Visual ghost preview during drag (Phase 2)
+
+---
+
+## UX Enhancements
+
+### 1. Undo/Redo System ⭐ **Must-Have**
+
+**Priority:** Phase 2 (Core Features)
+**Estimated Time:** 2-3 hours
+
+**Description:** Complete undo/redo stack for all timeline operations to give users confidence to experiment without fear of irreversible mistakes.
+
+**Acceptance Criteria:**
+- ✓ Cmd/Ctrl+Z undoes last action
+- ✓ Cmd/Ctrl+Shift+Z redoes undone action
+- ✓ Supports all timeline operations: add, delete, move, trim, split
+- ✓ Undo history up to 20 actions
+- ✓ Visual indicator: "Undo: Delete Clip 3"
+- ✓ Disabled state when no undo/redo available
+
+**Implementation:**
+```typescript
+// State management with undo/redo
+interface HistoryState {
+  past: TimelineState[];
+  present: TimelineState;
+  future: TimelineState[];
+}
+
+const useTimelineStore = create<TimelineStore>((set, get) => ({
+  history: {
+    past: [],
+    present: { clips: [], playhead: 0, zoom: 1 },
+    future: [],
+  },
+
+  // Wrap actions with history tracking
+  addClipWithHistory: (clip) => {
+    const { history } = get();
+    set({
+      history: {
+        past: [...history.past, history.present].slice(-20), // Keep last 20
+        present: { ...history.present, clips: [...history.present.clips, clip] },
+        future: [], // Clear redo stack on new action
+      },
+    });
+  },
+
+  undo: () => {
+    const { history } = get();
+    if (history.past.length === 0) return;
+
+    const previous = history.past[history.past.length - 1];
+    const newPast = history.past.slice(0, -1);
+
+    set({
+      history: {
+        past: newPast,
+        present: previous,
+        future: [history.present, ...history.future],
+      },
+    });
+  },
+
+  redo: () => {
+    const { history } = get();
+    if (history.future.length === 0) return;
+
+    const next = history.future[0];
+    const newFuture = history.future.slice(1);
+
+    set({
+      history: {
+        past: [...history.past, history.present],
+        present: next,
+        future: newFuture,
+      },
+    });
+  },
+}));
+
+// Keyboard shortcuts
+useEffect(() => {
+  const handleKeyDown = (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) {
+        redo();
+      } else {
+        undo();
+      }
+    }
+  };
+  window.addEventListener('keydown', handleKeyDown);
+  return () => window.removeEventListener('keydown', handleKeyDown);
+}, []);
+```
+
+**Technical Notes:**
+- Store state snapshots, not individual operations (simpler)
+- Limit history to prevent memory issues
+- Clear future stack on new action
+- Show action description in UI: "Undo: Delete Clip 3"
+
+---
+
+### 2. Visual Drag Feedback ⭐ **Must-Have**
+
+**Priority:** Phase 2 (Core Features)
+**Estimated Time:** 1-2 hours
+
+**Description:** Show real-time visual feedback during drag operations so users see where clips will land before dropping.
+
+**Acceptance Criteria:**
+- ✓ Ghost preview of clip while dragging
+- ✓ Drop zone highlighted with border/background
+- ✓ Snap lines appear when near clip edges
+- ✓ Invalid drop zones show red indicator
+- ✓ Smooth animation (60fps)
+
+**Implementation:**
+```typescript
+const TimelineClip = ({ clip }) => {
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+    id: clip.id,
+  });
+
+  return (
+    <>
+      {/* Original clip - hide during drag */}
+      <div
+        ref={setNodeRef}
+        {...listeners}
+        {...attributes}
+        className={styles.clip}
+        style={{
+          opacity: isDragging ? 0 : 1,
+          transform: CSS.Transform.toString(transform),
+        }}
+      >
+        <ClipContent clip={clip} />
+      </div>
+
+      {/* Ghost preview during drag */}
+      {isDragging && (
+        <DragOverlay>
+          <div className={styles.clipGhost}>
+            <ClipContent clip={clip} />
+          </div>
+        </DragOverlay>
+      )}
+    </>
+  );
+};
+
+// Drop zone with visual feedback
+const TimelineTrack = ({ track }) => {
+  const { isOver, setNodeRef } = useDroppable({
+    id: track.id,
+  });
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={styles.track}
+      style={{
+        backgroundColor: isOver ? 'var(--color-clip-hover)' : 'var(--color-track-background)',
+        borderColor: isOver ? 'var(--color-primary)' : 'var(--color-border)',
+      }}
+    >
+      {/* Track content */}
+    </div>
+  );
+};
+```
+
+**Visual Design:**
+- Ghost clip: 70% opacity, slight elevation shadow
+- Drop zone: Light blue background, blue border
+- Snap lines: Dashed yellow lines at clip edges
+- Invalid drop: Red background, "X" cursor
+
+---
+
+### 3. Timeline Minimap ⭐ **Should-Have**
+
+**Priority:** Phase 2 (Core Features)
+**Estimated Time:** 2-3 hours
+
+**Description:** Small overview of entire timeline at top showing visible region, helping users maintain spatial awareness in complex projects.
+
+**Acceptance Criteria:**
+- ✓ Minimap shows all clips as colored bars
+- ✓ Visible region highlighted with white border
+- ✓ Click minimap to jump to that position
+- ✓ Drag visible region indicator to scroll
+- ✓ Updates in real-time as clips change
+
+**Implementation:**
+```typescript
+const TimelineMinimap = ({ clips, visibleRange, totalDuration, onSeek }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+
+    // Clear canvas
+    ctx.clearRect(0, 0, width, height);
+
+    // Draw background
+    ctx.fillStyle = COLORS.surface;
+    ctx.fillRect(0, 0, width, height);
+
+    // Draw clips
+    const pixelsPerSecond = width / totalDuration;
+    clips.forEach(clip => {
+      const x = clip.startTime * pixelsPerSecond;
+      const w = clip.duration * pixelsPerSecond;
+
+      ctx.fillStyle = clip.track === 0 ? COLORS.primary : COLORS.success;
+      ctx.fillRect(x, 0, w, height);
+    });
+
+    // Draw visible region
+    const visibleX = visibleRange.start * pixelsPerSecond;
+    const visibleWidth = (visibleRange.end - visibleRange.start) * pixelsPerSecond;
+
+    ctx.strokeStyle = COLORS.textInverse;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(visibleX, 0, visibleWidth, height);
+  }, [clips, visibleRange, totalDuration]);
+
+  const handleClick = (e) => {
+    const rect = canvasRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const time = (x / rect.width) * totalDuration;
+    onSeek(time);
+  };
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={800}
+      height={40}
+      onClick={handleClick}
+      className={styles.minimap}
+    />
+  );
+};
+```
+
+**Visual Design:**
+- Height: 40px, full width
+- Main track clips: Blue bars
+- Overlay track clips: Green bars
+- Visible region: White border, semi-transparent overlay
+- Position: Fixed at top of timeline panel
+
+---
+
+### 4. Frame-by-Frame Stepping ⭐ **Must-Have**
+
+**Priority:** Phase 2 (Core Features)
+**Estimated Time:** 1 hour
+
+**Description:** Professional editors need frame-accurate control. Keyboard shortcuts for precise navigation.
+
+**Acceptance Criteria:**
+- ✓ Left Arrow: Previous frame
+- ✓ Right Arrow: Next frame
+- ✓ Shift+Left/Right: Jump 1 second
+- ✓ Cmd/Ctrl+Left/Right: Jump to clip boundaries
+- ✓ Frame counter display: "Frame 420 / 1800"
+- ✓ Timecode display: "00:00:14:05" (HH:MM:SS:FF)
+
+**Implementation:**
+```typescript
+const useFrameStepping = (videoRef, fps = 30) => {
+  const stepFrame = (direction: 'forward' | 'backward') => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const frameDuration = 1 / fps;
+    video.currentTime += direction === 'forward' ? frameDuration : -frameDuration;
+  };
+
+  const jumpSeconds = (seconds: number) => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.currentTime += seconds;
+  };
+
+  const jumpToClipBoundary = (direction: 'next' | 'prev', clips: Clip[]) => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const currentTime = video.currentTime;
+    const boundaries = clips.flatMap(c => [c.startTime, c.startTime + c.duration]).sort((a, b) => a - b);
+
+    if (direction === 'next') {
+      const next = boundaries.find(t => t > currentTime + 0.1);
+      if (next) video.currentTime = next;
+    } else {
+      const prev = [...boundaries].reverse().find(t => t < currentTime - 0.1);
+      if (prev !== undefined) video.currentTime = prev;
+    }
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Prevent if typing in input
+      if (e.target instanceof HTMLInputElement) return;
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (e.metaKey || e.ctrlKey) {
+          jumpToClipBoundary('prev', clips);
+        } else if (e.shiftKey) {
+          jumpSeconds(-1);
+        } else {
+          stepFrame('backward');
+        }
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (e.metaKey || e.ctrlKey) {
+          jumpToClipBoundary('next', clips);
+        } else if (e.shiftKey) {
+          jumpSeconds(1);
+        } else {
+          stepFrame('forward');
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [clips]);
+
+  return { stepFrame, jumpSeconds, jumpToClipBoundary };
+};
+
+// Frame counter display
+const FrameCounter = ({ currentTime, totalDuration, fps = 30 }) => {
+  const currentFrame = Math.floor(currentTime * fps);
+  const totalFrames = Math.floor(totalDuration * fps);
+
+  const hours = Math.floor(currentTime / 3600);
+  const minutes = Math.floor((currentTime % 3600) / 60);
+  const seconds = Math.floor(currentTime % 60);
+  const frames = currentFrame % fps;
+
+  const timecode = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}:${String(frames).padStart(2, '0')}`;
+
+  return (
+    <div className={styles.frameCounter}>
+      <span className={styles.timecode}>{timecode}</span>
+      <span className={styles.frameNumber}>Frame {currentFrame} / {totalFrames}</span>
+    </div>
+  );
+};
+```
+
+**Keyboard Shortcuts:**
+- `←` / `→`: Previous/next frame
+- `Shift + ←` / `→`: Jump 1 second backward/forward
+- `Cmd/Ctrl + ←` / `→`: Jump to previous/next clip boundary
+- `Home`: Jump to start
+- `End`: Jump to end
+
+**Technical Notes:**
+- Calculate frame duration: `1 / fps`
+- Use `video.currentTime` for precise seeking
+- Debounce rapid key presses to prevent performance issues
+
+---
+
+### 5. Keyboard Shortcuts System ⭐ **Must-Have**
+
+**Priority:** Phase 2 (Core Features)
+**Estimated Time:** 2 hours
+
+**Description:** Professional keyboard shortcuts for all timeline operations, with visual legend for discoverability.
+
+**Complete Shortcut List:**
+
+| Action | Shortcut | Description |
+|--------|----------|-------------|
+| **Playback** | | |
+| Play/Pause | `Space` | Toggle playback |
+| Stop | `S` | Stop and return to start |
+| Previous Frame | `←` | Step backward one frame |
+| Next Frame | `→` | Step forward one frame |
+| Jump 1s Back | `Shift + ←` | Jump backward 1 second |
+| Jump 1s Forward | `Shift + →` | Jump forward 1 second |
+| Previous Clip | `Cmd/Ctrl + ←` | Jump to previous clip start |
+| Next Clip | `Cmd/Ctrl + →` | Jump to next clip start |
+| Go to Start | `Home` | Jump to timeline start |
+| Go to End | `End` | Jump to timeline end |
+| **Editing** | | |
+| Split at Playhead | `B` | Split clip at current time |
+| Delete Selected | `Delete` / `Backspace` | Remove selected clips |
+| Undo | `Cmd/Ctrl + Z` | Undo last action |
+| Redo | `Cmd/Ctrl + Shift + Z` | Redo undone action |
+| Select All | `Cmd/Ctrl + A` | Select all clips on track |
+| Deselect All | `Esc` | Clear selection |
+| **Timeline** | | |
+| Zoom In | `+` / `=` | Increase timeline zoom |
+| Zoom Out | `-` | Decrease timeline zoom |
+| Fit to Window | `Shift + Z` | Zoom to fit all clips |
+| Toggle Snap | `N` | Enable/disable snapping |
+| **Project** | | |
+| Save Project | `Cmd/Ctrl + S` | Save current state |
+| Export | `Cmd/Ctrl + E` | Open export dialog |
+
+**Implementation:**
+```typescript
+// Keyboard shortcut legend modal
+const ShortcutLegend = ({ onClose }) => {
+  return (
+    <Modal onClose={onClose}>
+      <div className={styles.shortcutLegend}>
+        <h2>Keyboard Shortcuts</h2>
+        <div className={styles.shortcutGrid}>
+          <div className={styles.category}>
+            <h3>Playback</h3>
+            <ShortcutRow shortcut="Space" action="Play/Pause" />
+            <ShortcutRow shortcut="←" action="Previous Frame" />
+            <ShortcutRow shortcut="→" action="Next Frame" />
+          </div>
+          <div className={styles.category}>
+            <h3>Editing</h3>
+            <ShortcutRow shortcut="B" action="Split at Playhead" />
+            <ShortcutRow shortcut="Delete" action="Delete Selected" />
+            <ShortcutRow shortcut="⌘Z" action="Undo" />
+          </div>
+          {/* More categories... */}
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
+// Show legend with ? key
+useEffect(() => {
+  const handleKeyDown = (e) => {
+    if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+      setShowShortcuts(true);
+    }
+  };
+  window.addEventListener('keydown', handleKeyDown);
+  return () => window.removeEventListener('keydown', handleKeyDown);
+}, []);
+```
 
 ---
 
