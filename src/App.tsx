@@ -5,6 +5,7 @@ import { useKeyboardShortcuts, Shortcut } from './hooks/useKeyboardShortcuts';
 import { useTimelineStore, TimelineClip } from './store/timelineStore';
 import { usePlaybackStore, SPEED_OPTIONS } from './store/playbackStore';
 import { useMediaLibraryStore, MediaItem } from './store/mediaLibraryStore';
+import { useAutoSave } from './hooks/useAutoSave';
 import { initializeExportListeners } from './store/exportStore';
 import { TimelineEditor } from './components/Timeline/TimelineEditor';
 import { TimelineMinimap } from './components/Timeline/TimelineMinimap';
@@ -48,6 +49,15 @@ function App() {
 
   // Track export dialog visibility
   const [showExportDialog, setShowExportDialog] = useState(false);
+
+  // Initialize auto-save system
+  useAutoSave(() => {
+    // Get all state that needs to be saved
+    return {
+      timeline: useTimelineStore.getState().history.present,
+      mediaLibrary: useMediaLibraryStore.getState().items,
+    };
+  });
 
   // Add demo clips on mount (only once, even in React strict mode)
   useEffect(() => {

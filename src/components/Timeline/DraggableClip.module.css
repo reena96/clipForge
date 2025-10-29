@@ -21,7 +21,6 @@
 
   border: none;  /* Remove border, use box-shadow instead */
   border-radius: var(--radius-md);
-  cursor: grab;
 
   /* Smooth animations */
   transition:
@@ -33,8 +32,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: var(--spacing-xs) var(--spacing-sm);
-  overflow: hidden;
+  overflow: visible; /* Allow trim handles to extend beyond clip edges */
 
   /* Subtle texture overlay */
   position: relative;
@@ -57,6 +55,8 @@
   );
   pointer-events: none;
   opacity: 0.5;
+  border-radius: var(--radius-md); /* Match clip border radius */
+  z-index: 2; /* Above content but below trim handles */
 }
 
 .clip:hover {
@@ -74,10 +74,6 @@
 
   /* Subtle lift */
   transform: translateY(-1px);
-}
-
-.clip:active {
-  cursor: grabbing;
 }
 
 .clipLabel {
@@ -100,4 +96,74 @@
   text-shadow: 0 1px 2px var(--color-black-30);
   position: relative;
   z-index: 1;
+}
+
+/* Clip content wrapper - prevents trim handles from blocking text */
+.clipContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  pointer-events: none; /* Let clicks pass through to parent */
+  position: relative;
+  z-index: 1;
+  overflow: hidden; /* Clip text that overflows */
+  flex: 1; /* Take up available space */
+}
+
+/* Trim handles - iMovie/FCP style: invisible until hover, LARGE hit area */
+.trimHandle {
+  position: absolute;
+  top: -4px; /* Extend above/below clip for easier targeting */
+  bottom: -4px;
+  width: 32px; /* Very large invisible hit area - easy to target */
+  cursor: ew-resize !important;
+  z-index: 30; /* Above everything */
+  background: transparent; /* Invisible by default */
+  transition: background-color 0.1s ease;
+}
+
+/* Subtle visual indicator on hover - FCP style (stays small) */
+.trimHandle::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  background-color: rgba(255, 255, 255, 0.4);
+  opacity: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.trimHandleLeft {
+  left: -16px; /* Half the width (16px) extends beyond edge */
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.trimHandleLeft::after {
+  left: 16px; /* Position visual indicator at clip edge */
+  border-radius: 2px 0 0 2px;
+}
+
+.trimHandleRight {
+  right: -16px; /* Half the width (16px) extends beyond edge */
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.trimHandleRight::after {
+  right: 16px; /* Position visual indicator at clip edge */
+  border-radius: 0 2px 2px 0;
+}
+
+/* Show indicator on hover - subtle like FCP */
+.trimHandle:hover::after {
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+/* When actively trimming - bright indicator like FCP */
+.trimHandleActive::after {
+  opacity: 1 !important;
+  background-color: var(--color-primary) !important;
+  width: 4px !important;
 }

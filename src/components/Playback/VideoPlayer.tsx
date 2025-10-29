@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from 'react';
 import { useTimelineStore } from '@/store/timelineStore';
 import { usePlaybackStore } from '@/store/playbackStore';
 import { useMediaLibraryStore } from '@/store/mediaLibraryStore';
+import { debugLog } from '@/utils/debug';
 import styles from './VideoPlayer.module.css';
 
 export function VideoPlayer() {
@@ -17,7 +18,7 @@ export function VideoPlayer() {
 
   // Log when video source changes
   useEffect(() => {
-    console.log('VideoPlayer: Video source changed to:', videoSource);
+    debugLog('VIDEO_PLAYER', 'VideoPlayer: Video source changed to:', videoSource);
   }, [videoSource]);
 
   // Update video source based on clip at playhead
@@ -30,31 +31,31 @@ export function VideoPlayer() {
       return effectiveStart <= playhead && effectiveEnd >= playhead;
     });
 
-    console.log('VideoPlayer: Active clip at playhead', playhead, ':', activeClip);
+    debugLog('VIDEO_PLAYER', 'VideoPlayer: Active clip at playhead', playhead, ':', activeClip);
 
     if (activeClip) {
       // Check if it's a URL (demo clips) or a media library item
       if (activeClip.mediaId.startsWith('http')) {
         // Demo clip with URL
-        console.log('VideoPlayer: Using demo URL:', activeClip.mediaId);
+        debugLog('VIDEO_PLAYER', 'VideoPlayer: Using demo URL:', activeClip.mediaId);
         setVideoSource(activeClip.mediaId);
       } else {
         // Media library item
         const mediaItem = getItemById(activeClip.mediaId);
-        console.log('VideoPlayer: Found media item:', mediaItem);
+        debugLog('VIDEO_PLAYER', 'VideoPlayer: Found media item:', mediaItem);
         if (mediaItem) {
           // For Electron, use file:// protocol directly (webSecurity is disabled)
           const mediaUrl = `file://${mediaItem.path}`;
-          console.log('VideoPlayer: Setting media URL:', mediaUrl);
+          debugLog('VIDEO_PLAYER', 'VideoPlayer: Setting media URL:', mediaUrl);
           setVideoSource(mediaUrl);
         } else {
-          console.log('VideoPlayer: Media item not found, using fallback');
+          debugLog('VIDEO_PLAYER', 'VideoPlayer: Media item not found, using fallback');
           // Fallback to demo video if media not found
           setVideoSource('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4');
         }
       }
     } else {
-      console.log('VideoPlayer: No active clip, using demo video');
+      debugLog('VIDEO_PLAYER', 'VideoPlayer: No active clip, using demo video');
       // No clip at playhead, use demo video
       setVideoSource('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4');
     }

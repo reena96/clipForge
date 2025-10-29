@@ -20,27 +20,36 @@
 function generateFFmpegCommand(clips, options) {
   const { resolution, bitrate, codec, format, outputPath } = options;
 
-  // For this initial implementation, we'll handle a simplified version
-  // In a production app, you'd need more sophisticated logic for:
-  // - Trimming clips (trimStart, trimEnd)
-  // - Complex filter graphs for overlays
-  // - Audio mixing from multiple tracks
-
   // Group clips by track
   const mainClips = clips.filter((c) => c.trackId === 'main').sort((a, b) => a.startTime - b.startTime);
   const overlayClips = clips.filter((c) => c.trackId === 'overlay').sort((a, b) => a.startTime - b.startTime);
 
-  // For now, we'll handle the simple case: concatenate main track clips
-  // Note: This is a simplified implementation. Full timeline export would require:
-  // - Proper trim handling
-  // - Gap filling between clips
-  // - Audio track mixing
-  // - Overlay composition with positioning
+  // Process clips with trim information
+  // For each clip, calculate the actual segment we need:
+  // - Start from trimStart
+  // - Duration is: duration - trimStart - trimEnd
+  const processedMainClips = mainClips.map(clip => ({
+    mediaId: clip.mediaId,
+    trimStart: clip.trimStart || 0,  // Start position in source media
+    trimEnd: clip.trimEnd || 0,      // End trim from source media
+    effectiveDuration: clip.duration - (clip.trimStart || 0) - (clip.trimEnd || 0),
+    originalDuration: clip.duration,
+  }));
+
+  const processedOverlayClips = overlayClips.map(clip => ({
+    mediaId: clip.mediaId,
+    trimStart: clip.trimStart || 0,
+    trimEnd: clip.trimEnd || 0,
+    effectiveDuration: clip.duration - (clip.trimStart || 0) - (clip.trimEnd || 0),
+    originalDuration: clip.duration,
+  }));
 
   return {
-    inputs: mainClips.map(c => c.mediaId), // In real app, this would be file paths
+    inputs: mainClips.map(c => c.mediaId),
+    processedClips: processedMainClips,  // NEW: Include trim information
     hasOverlay: overlayClips.length > 0,
     overlayInputs: overlayClips.map(c => c.mediaId),
+    processedOverlayClips: processedOverlayClips,  // NEW: Include overlay trim information
     videoCodec: codec,
     videoBitrate: bitrate,
     resolution: `${resolution.width}x${resolution.height}`,

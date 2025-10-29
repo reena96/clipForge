@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useProjectStore } from './projectStore';
 
 /**
  * Timeline Clip Data Structure
@@ -110,6 +111,9 @@ export const useTimelineStore = create<TimelineStore>((set, get) => ({
         future: [], // Clear redo stack on new action
       },
     });
+
+    // Mark project as dirty to trigger auto-save
+    useProjectStore.getState().markDirty();
   },
 
   // Clip Operations
@@ -268,6 +272,9 @@ export const useTimelineStore = create<TimelineStore>((set, get) => ({
         future: [history.present, ...history.future],
       },
     });
+
+    // Mark project as dirty to trigger auto-save
+    useProjectStore.getState().markDirty();
   },
 
   redo: () => {
@@ -284,6 +291,9 @@ export const useTimelineStore = create<TimelineStore>((set, get) => ({
         future: newFuture,
       },
     });
+
+    // Mark project as dirty to trigger auto-save
+    useProjectStore.getState().markDirty();
   },
 
   canUndo: () => {

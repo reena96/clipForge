@@ -58,11 +58,11 @@ function registerExportHandlers(mainWindow) {
         // Create FFmpeg command
         const command = ffmpeg();
 
-        // Add inputs (for now, using the first clip as a test)
-        // In production, you'd handle all clips properly
-        if (commandConfig.inputs.length > 0) {
-          // For single clip export, just process the first clip
-          const inputSource = commandConfig.inputs[0];
+        // Add inputs with trim support
+        if (commandConfig.processedClips && commandConfig.processedClips.length > 0) {
+          // For single clip export (simplified for now)
+          const clipInfo = commandConfig.processedClips[0];
+          const inputSource = clipInfo.mediaId;
 
           command.input(inputSource);
 
@@ -75,6 +75,22 @@ function registerExportHandlers(mainWindow) {
               '-reconnect_delay_max', '5'
             ]);
           }
+
+          // Apply trim: seek to trimStart, then take effectiveDuration
+          if (clipInfo.trimStart > 0) {
+            command.inputOptions(['-ss', clipInfo.trimStart.toString()]);
+          }
+
+          if (clipInfo.effectiveDuration > 0) {
+            command.inputOptions(['-t', clipInfo.effectiveDuration.toString()]);
+          }
+
+          console.log('==== Trim Information ====');
+          console.log('Original duration:', clipInfo.originalDuration);
+          console.log('Trim start:', clipInfo.trimStart);
+          console.log('Trim end:', clipInfo.trimEnd);
+          console.log('Effective duration:', clipInfo.effectiveDuration);
+          console.log('=========================');
         }
 
         // Set output options
