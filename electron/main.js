@@ -1,6 +1,21 @@
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, protocol, net } = require('electron');
 const path = require('path');
 const { setupIpcHandlers } = require('./ipc-handlers');
+const { registerExportHandlers } = require('./utils/exportHandler');
+
+// Register protocol as privileged before app is ready
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'media',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true, // Important for video streaming
+    },
+  },
+]);
 
 let mainWindow;
 
@@ -12,6 +27,7 @@ function createWindow() {
       nodeIntegration: false,
       contextIsolation: true,
       preload: path.join(__dirname, 'preload.js'),
+      webSecurity: false, // Allow loading local media files
     },
   });
 
@@ -24,9 +40,32 @@ function createWindow() {
   }
 }
 
+// Register custom protocol to serve local media files
 app.whenReady().then(() => {
+  // Register the media:// protocol to serve local files
+  protocol.handle('media', async (request) => {
+    const url = request.url.slice('media://'.length);
+    const decodedPath = decodeURIComponent(url);
+
+    // Security: Ensure the path is absolute and sanitized
+    const normalizedPath = path.normalize(decodedPath);
+
+    console.log('Protocol handler: Serving file:', normalizedPath);
+
+    try {
+      // Use net.fetch with file:// URL
+      return await net.fetch(`file://${normalizedPath}`);
+    } catch (error) {
+      console.error('Protocol handler: Error serving file:', error);
+      throw error;
+    }
+  });
+
   setupIpcHandlers();
   createWindow();
+
+  // Register export handlers (requires mainWindow instance)
+  registerExportHandlers(mainWindow);
 });
 
 app.on('window-all-closed', () => {

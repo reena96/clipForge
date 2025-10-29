@@ -1,0 +1,39 @@
+.toggle {
+  display: flex;
+  gap: 4px;
+  background: rgba(44, 44, 46, 0.5);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(72, 72, 74, 0.3);
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: all var(--transition-fast) var(--easing-default);
+}
+
+.button:hover {
+  background: rgba(72, 72, 74, 0.3);
+  color: var(--color-text-primary);
+}
+
+.button.active {
+  background: var(--color-primary);
+  color: white;
+  box-shadow: 0 2px 8px rgba(10, 132, 255, 0.3);
+}
+
+.button svg {
+  width: 16px;
+  height: 16px;
+}

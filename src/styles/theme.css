@@ -14,6 +14,7 @@
   --color-primary: #0A84FF;          /* Bright blue - primary actions */
   --color-primary-hover: #409CFF;    /* Lighter blue - hover states */
   --color-primary-light: #1E3A5F;    /* Dark blue - backgrounds, highlights */
+  --color-primary-subtle: rgba(10, 132, 255, 0.15);  /* Very subtle blue - backgrounds */
   --color-accent: #5E5CE6;           /* Purple accent */
   --color-accent-green: #32D74B;     /* Green accent */
 
@@ -22,6 +23,7 @@
      ======================================== */
   --color-background: #1C1C1E;        /* Main app background - nearly black */
   --color-surface: #2C2C2E;          /* Card/panel backgrounds */
+  --color-surface-secondary: #1C1C1E;  /* Secondary surfaces (nested cards) */
   --color-surface-elevated: #3A3A3C;  /* Elevated surfaces (modals, dropdowns) */
   --color-surface-dark: #000000;      /* True black for contrast */
   --color-border: #48484A;           /* Borders and dividers */
@@ -39,6 +41,8 @@
      ======================================== */
   --color-success: #32D74B;           /* Success states, confirmations */
   --color-warning: #FF9F0A;           /* Warning states, cautions */
+  --color-warning-subtle: rgba(255, 159, 10, 0.15);  /* Warning background */
+  --color-warning-dark: #FF9F0A;      /* Warning text on dark backgrounds */
   --color-error: #FF453A;             /* Error states, destructive actions */
   --color-info: #64D2FF;              /* Info states, helpful messages */
 
@@ -74,6 +78,8 @@
   /* Black overlays with transparency */
   --color-black-30: rgba(0, 0, 0, 0.3);
   --color-black-50: rgba(0, 0, 0, 0.5);  /* Modal backdrop */
+  --color-overlay-dark: rgba(0, 0, 0, 0.6);  /* Dark modal overlay */
+  --color-overlay-darker: rgba(0, 0, 0, 0.8);  /* Darker modal overlay */
 
   /* ========================================
      VIDEO PLAYER COLORS

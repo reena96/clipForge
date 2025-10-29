@@ -1,0 +1,64 @@
+.dropZone {
+  border: 2px dashed rgba(72, 72, 74, 0.5);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition-base) var(--easing-default);
+  background: rgba(28, 28, 30, 0.3);
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dropZone:hover:not(.importing) {
+  border-color: var(--color-primary);
+  background: rgba(10, 132, 255, 0.08);
+  box-shadow: 0 4px 16px rgba(10, 132, 255, 0.2);
+}
+
+.dropZone.dragging {
+  border-color: var(--color-primary);
+  background: rgba(10, 132, 255, 0.15);
+  box-shadow: 0 8px 24px rgba(10, 132, 255, 0.3);
+  transform: scale(1.02);
+}
+
+.dropZone.importing {
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.dropText {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.progressContainer {
+  width: 100%;
+  max-width: 400px;
+}
+
+.progressText {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  margin: 0 0 var(--spacing-sm) 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.progressBar {
+  width: 100%;
+  height: 8px;
+  background: rgba(72, 72, 74, 0.3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  transition: width var(--transition-base) var(--easing-default);
+}

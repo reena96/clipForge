@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { DndContext, DragOverlay, DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import styles from './App.module.css';
 import { useKeyboardShortcuts, Shortcut } from './hooks/useKeyboardShortcuts';
-import { useTimelineStore } from './store/timelineStore';
+import { useTimelineStore, TimelineClip } from './store/timelineStore';
 import { usePlaybackStore, SPEED_OPTIONS } from './store/playbackStore';
+import { useMediaLibraryStore, MediaItem } from './store/mediaLibraryStore';
+import { initializeExportListeners } from './store/exportStore';
 import { TimelineEditor } from './components/Timeline/TimelineEditor';
 import { TimelineMinimap } from './components/Timeline/TimelineMinimap';
 import { TimelineControls } from './components/Timeline/TimelineControls';
@@ -11,6 +14,10 @@ import { VideoPlayer } from './components/Playback/VideoPlayer';
 import { PlaybackControls } from './components/Playback/PlaybackControls';
 import { ResizableDivider } from './components/ResizableDivider/ResizableDivider';
 import { RecordingControls } from './components/Recording/RecordingControls';
+import { ExportDialog } from './components/Export/ExportDialog';
+import { ExportProgress } from './components/Export/ExportProgress';
+import { MediaLibrary } from './components/MediaLibrary/MediaLibrary';
+import { DraggableClip } from './components/Timeline/DraggableClip';
 
 const FPS = 30;
 const FRAME_DURATION = 1 / FPS; // ~0.033 seconds
@@ -23,16 +30,24 @@ const calculateInitialHeight = () => {
 };
 
 function App() {
-  const { undo, redo, canUndo, canRedo, setPlayhead, setZoom, addClip, splitClip, removeClip } =
+  const { undo, redo, canUndo, canRedo, setPlayhead, setZoom, addClip, splitClip, removeClip, moveClip } =
     useTimelineStore();
   const { playhead, zoom, clips } = useTimelineStore((state) => state.history.present);
   const { togglePlayPause, playbackSpeed, setSpeed } = usePlaybackStore();
+  const { setViewMode } = useMediaLibraryStore();
 
   // Track video height for resizable layout
   const [videoHeight, setVideoHeight] = useState(calculateInitialHeight());
 
+  // Track active drag items
+  const [activeClip, setActiveClip] = useState<TimelineClip | null>(null);
+  const [activeMedia, setActiveMedia] = useState<MediaItem | null>(null);
+
   // Track whether demo clips have been initialized (survives strict mode's double execution)
   const demoClipsInitialized = useRef(false);
+
+  // Track export dialog visibility
+  const [showExportDialog, setShowExportDialog] = useState(false);
 
   // Add demo clips on mount (only once, even in React strict mode)
   useEffect(() => {
@@ -53,38 +68,118 @@ function App() {
       return;
     }
 
-    // Only add clips if none exist
-    if (clips.length === 0) {
-      addClip({
-        id: 'clip-1',
-        mediaId: 'demo-video-1',
-        trackId: 'main',
-        startTime: 0,
-        duration: 10,
-        trimStart: 0,
-        trimEnd: 0,
-      });
-      addClip({
-        id: 'clip-2',
-        mediaId: 'demo-video-2',
-        trackId: 'main',
-        startTime: 10,
-        duration: 8,
-        trimStart: 0,
-        trimEnd: 0,
-      });
-      addClip({
-        id: 'clip-3',
-        mediaId: 'demo-overlay',
-        trackId: 'overlay',
-        startTime: 5,
-        duration: 6,
-        trimStart: 0,
-        trimEnd: 0,
-      });
-    }
+    // Demo clips removed - start with empty timeline
+    // Users can import their own media from the Media Library
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Run only once on mount
+
+  // Initialize export event listeners
+  useEffect(() => {
+    initializeExportListeners();
+  }, []);
+
+  // Drag and drop handlers
+  const handleDragStart = (event: DragStartEvent) => {
+    const clip = event.active.data.current?.clip as TimelineClip | undefined;
+    const mediaItem = event.active.data.current?.mediaItem as MediaItem | undefined;
+
+    console.log('Drag start:', { clip, mediaItem });
+
+    if (clip) {
+      setActiveClip(clip);
+    } else if (mediaItem) {
+      setActiveMedia(mediaItem);
+    }
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, delta, over } = event;
+    const clip = active.data.current?.clip as TimelineClip | undefined;
+    const mediaItem = active.data.current?.mediaItem as MediaItem | undefined;
+
+    console.log('Drag end:', { clip, mediaItem, over, delta });
+
+    // Case 1: Dragging an existing clip
+    if (clip) {
+      // Calculate new start time based on delta
+      const timeOffset = delta.x / zoom;
+      const newStartTime = clip.startTime + timeOffset;
+
+      // Determine track based on vertical delta
+      let newTrackId = clip.trackId;
+      const TRACK_HEIGHT = 60; // Match your timeline track height
+      if (Math.abs(delta.y) > TRACK_HEIGHT / 2) {
+        // Switched tracks
+        if (delta.y > 0 && clip.trackId === 'main') {
+          newTrackId = 'overlay';
+        } else if (delta.y < 0 && clip.trackId === 'overlay') {
+          newTrackId = 'main';
+        }
+      }
+
+      moveClip(clip.id, newStartTime, newTrackId);
+      setActiveClip(null);
+    }
+    // Case 2: Dragging media from library
+    else if (mediaItem) {
+      console.log('Dropping media item:', mediaItem);
+
+      // Get the drop position on the timeline
+      const timelineContainer = document.querySelector('[data-timeline-container]');
+      if (!timelineContainer) {
+        console.error('Timeline container not found');
+        setActiveMedia(null);
+        return;
+      }
+
+      const rect = timelineContainer.getBoundingClientRect();
+
+      // Get drop position from final mouse position
+      let dropX = 0;
+      if (event.activatorEvent instanceof MouseEvent) {
+        dropX = event.activatorEvent.clientX - rect.left + delta.x;
+      }
+
+      const startTime = Math.max(0, dropX / zoom);
+
+      // Determine track based on drop Y position
+      let trackId: 'main' | 'overlay' = 'main';
+      const dropY = event.activatorEvent instanceof MouseEvent
+        ? event.activatorEvent.clientY - rect.top + delta.y
+        : 30;
+
+      // Main track is at ~30-90px (ruler is 30px, track is 60px)
+      // Overlay track is at ~92-152px
+      if (dropY > 90) {
+        trackId = 'overlay';
+      }
+
+      console.log('Creating clip:', { startTime, trackId, dropX, dropY, zoom });
+
+      // Create new clip from media item
+      const newClip: TimelineClip = {
+        id: `clip-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        mediaId: mediaItem.id,
+        trackId: trackId,
+        startTime: startTime,
+        duration: mediaItem.duration,
+        trimStart: 0,
+        trimEnd: 0,
+      };
+
+      addClip(newClip);
+      setActiveMedia(null);
+      console.log('Clip created:', newClip);
+    } else {
+      setActiveClip(null);
+      setActiveMedia(null);
+    }
+  };
+
+  const handleDragCancel = () => {
+    setActiveClip(null);
+    setActiveMedia(null);
+  };
 
   // Keyboard shortcuts
   const shortcuts: Shortcut[] = [
@@ -199,6 +294,16 @@ function App() {
         togglePlayPause();
       },
     },
+
+    // Export
+    {
+      key: 'e',
+      ctrl: true,
+      description: 'Export video',
+      handler: () => {
+        setShowExportDialog(true);
+      },
+    },
     {
       key: ',',
       shift: true, // Shift+< (< is Shift+,)
@@ -221,50 +326,119 @@ function App() {
         }
       },
     },
+
+    // Media Library View Switching
+    {
+      key: '1',
+      ctrl: true,
+      description: 'Switch to grid view',
+      handler: () => {
+        setViewMode('grid');
+      },
+    },
+    {
+      key: '2',
+      ctrl: true,
+      description: 'Switch to list view',
+      handler: () => {
+        setViewMode('list');
+      },
+    },
   ];
 
   useKeyboardShortcuts(shortcuts);
 
   return (
-    <div className={styles.app}>
-      <header className={styles.header}>
-        <h1>ClipForge</h1>
-        <p>Video Editor with Playback</p>
-      </header>
+    <DndContext
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+      onDragCancel={handleDragCancel}
+    >
+      <div className={styles.app}>
+        <header className={styles.header}>
+          <h1>ClipForge</h1>
+          <p>Video Editor with Playback</p>
+        </header>
 
-      <main className={styles.main}>
-        <div className={styles.videoSection} style={{ height: `${videoHeight}px` }}>
-          <VideoPlayer />
-          <PlaybackControls />
-          <RecordingControls />
-        </div>
+        <main className={styles.main}>
+          <div className={styles.contentRow}>
+            <div className={styles.mediaLibrarySection}>
+              <MediaLibrary />
+            </div>
 
-        <ResizableDivider
-          onResize={setVideoHeight}
-          minVideoHeight={280}
-          maxVideoHeight={Math.min(800, window.innerHeight * 0.8)}
-        />
+            <div className={styles.mainContent}>
+              <div className={styles.videoSection} style={{ height: `${videoHeight}px` }}>
+                <VideoPlayer />
+                <PlaybackControls />
+                <RecordingControls />
+              </div>
 
-        <div className={styles.timelineSection}>
-          <div className={styles.controlsRow}>
-            <TimelineControls />
-            <ZoomControls />
+              <ResizableDivider
+                onResize={setVideoHeight}
+                minVideoHeight={280}
+                maxVideoHeight={Math.min(800, window.innerHeight * 0.8)}
+              />
+
+              <div className={styles.timelineSection}>
+                <div className={styles.controlsRow}>
+                  <TimelineControls />
+                  <ZoomControls />
+                </div>
+
+                <TimelineMinimap />
+
+                <TimelineEditor />
+              </div>
+            </div>
           </div>
 
-          <TimelineMinimap />
+          <div className={styles.helpText}>
+            <p>
+              <strong>Keyboard Shortcuts:</strong> Space (Play/Pause) | Shift+&lt;/&gt; (Speed) |
+              Cmd/Ctrl+Z (Undo) | Cmd/Ctrl+Shift+Z (Redo) | ←/→ (Frame step) |
+              Shift+←/→ (1s jump) | +/- (Zoom) | B (Split) | Delete (Remove) |
+              Cmd/Ctrl+E (Export) | Cmd/Ctrl+1 (Grid) | Cmd/Ctrl+2 (List)
+            </p>
+          </div>
+        </main>
 
-          <TimelineEditor />
-        </div>
+        {/* Export Dialog */}
+        {showExportDialog && (
+          <ExportDialog onClose={() => setShowExportDialog(false)} />
+        )}
 
-        <div className={styles.helpText}>
-          <p>
-            <strong>Keyboard Shortcuts:</strong> Space (Play/Pause) | Shift+&lt;/&gt; (Speed) |
-            Cmd/Ctrl+Z (Undo) | Cmd/Ctrl+Shift+Z (Redo) | ←/→ (Frame step) |
-            Shift+←/→ (1s jump) | +/- (Zoom) | B (Split) | Delete (Remove)
-          </p>
-        </div>
-      </main>
-    </div>
+        {/* Export Progress Overlay */}
+        <ExportProgress />
+      </div>
+
+      {/* Drag Ghost Preview */}
+      <DragOverlay>
+        {activeClip && (
+          <div style={{ opacity: 0.7 }}>
+            <DraggableClip clip={activeClip} zoom={zoom} isOverlay={true} />
+          </div>
+        )}
+        {activeMedia && (
+          <div style={{
+            opacity: 0.7,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '8px',
+            background: 'rgba(44, 44, 46, 0.9)',
+            backdropFilter: 'blur(20px)',
+            border: '1px solid rgba(72, 72, 74, 0.6)',
+            borderRadius: '8px',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
+          }}>
+            <img src={activeMedia.thumbnailPath} alt={activeMedia.name} style={{ width: '64px', height: '36px', objectFit: 'cover', borderRadius: '4px' }} />
+            <span style={{ color: 'white', fontSize: '14px', fontWeight: 500, maxWidth: '150px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {activeMedia.name}
+            </span>
+          </div>
+        )}
+      </DragOverlay>
+    </DndContext>
   );
 }
 
