@@ -68,22 +68,30 @@ export const useMediaLibraryStore = create<MediaLibraryStore>((set, get) => ({
   importProgress: null,
 
   importMedia: async (filePaths: string[]) => {
+    console.log('Starting import for files:', filePaths);
     set({ isImporting: true, importProgress: { current: 0, total: filePaths.length } });
 
     const newItems: MediaItem[] = [];
+    const errors: string[] = [];
 
     for (let i = 0; i < filePaths.length; i++) {
       const filePath = filePaths[i];
 
       try {
+        console.log(`Importing file ${i + 1}/${filePaths.length}:`, filePath);
+
         // Update progress
         set({ importProgress: { current: i + 1, total: filePaths.length } });
 
         // Extract metadata using FFmpeg
+        console.log('Extracting metadata for:', filePath);
         const metadata = await window.electron.invoke('extract-metadata', filePath);
+        console.log('Metadata extracted:', metadata);
 
         // Generate thumbnail
+        console.log('Generating thumbnail for:', filePath);
         const thumbnail = await window.electron.invoke('generate-thumbnail', filePath);
+        console.log('Thumbnail generated');
 
         // Create media item
         const mediaItem: MediaItem = {
@@ -105,8 +113,11 @@ export const useMediaLibraryStore = create<MediaLibraryStore>((set, get) => ({
         };
 
         newItems.push(mediaItem);
+        console.log('Successfully imported:', filePath);
       } catch (error) {
-        console.error(`Failed to import ${filePath}:`, error);
+        const errorMsg = `Failed to import ${filePath}: ${error instanceof Error ? error.message : String(error)}`;
+        console.error(errorMsg, error);
+        errors.push(errorMsg);
         // Continue with next file even if one fails
       }
     }
@@ -117,6 +128,13 @@ export const useMediaLibraryStore = create<MediaLibraryStore>((set, get) => ({
       isImporting: false,
       importProgress: null,
     }));
+
+    // Log summary
+    console.log(`Import complete: ${newItems.length} succeeded, ${errors.length} failed`);
+    if (errors.length > 0) {
+      console.error('Import errors:', errors);
+      // TODO: Show toast notification to user about failures
+    }
   },
 
   removeMedia: (id: string) => {

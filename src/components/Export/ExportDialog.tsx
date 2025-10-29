@@ -49,7 +49,7 @@ export function ExportDialog({ onClose }: ExportDialogProps) {
       return;
     }
 
-    const path = await window.electron.invoke('save-file-dialog');
+    const path = await window.electron.invoke('save-export-dialog', preset.format);
     if (path) {
       // Append format extension if not present
       const pathWithExtension = path.endsWith(`.${preset.format}`)

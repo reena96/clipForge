@@ -44,12 +44,31 @@ function setupIpcHandlers() {
     return result.filePaths[0];
   });
 
-  // Save file dialog
+  // Save file dialog (for project files)
   ipcMain.handle('save-file-dialog', async () => {
     const result = await dialog.showSaveDialog({
       filters: [
         { name: 'ClipForge Project', extensions: ['cfp'] },
       ],
+    });
+
+    if (result.canceled) return null;
+    return result.filePath;
+  });
+
+  // Save export dialog (for video exports)
+  ipcMain.handle('save-export-dialog', async (event, defaultFormat = 'mp4') => {
+    const filters = [
+      { name: 'MP4 Video', extensions: ['mp4'] },
+      { name: 'WebM Video', extensions: ['webm'] },
+      { name: 'MOV Video', extensions: ['mov'] },
+      { name: 'All Files', extensions: ['*'] },
+    ];
+
+    const result = await dialog.showSaveDialog({
+      defaultPath: `ClipForge-Export-${Date.now()}.${defaultFormat}`,
+      filters: filters,
+      properties: ['createDirectory', 'showOverwriteConfirmation'],
     });
 
     if (result.canceled) return null;

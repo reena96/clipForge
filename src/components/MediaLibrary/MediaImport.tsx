@@ -23,10 +23,27 @@ export function MediaImport() {
     e.preventDefault();
     setIsDragging(false);
 
-    const files = Array.from(e.dataTransfer.files).map((f) => (f as any).path as string);
+    try {
+      // Get file paths from drag event
+      const files = Array.from(e.dataTransfer.files).map((f) => {
+        // In Electron, files have a 'path' property
+        const filePath = (f as any).path as string;
+        if (!filePath) {
+          console.error('File path not available:', f);
+          return null;
+        }
+        return filePath;
+      }).filter((path): path is string => path !== null);
 
-    if (files.length > 0) {
-      await importMedia(files);
+      console.log('Dropped files:', files);
+
+      if (files.length > 0) {
+        await importMedia(files);
+      } else {
+        console.warn('No valid file paths found in drop event');
+      }
+    } catch (error) {
+      console.error('Error handling file drop:', error);
     }
   };
 
