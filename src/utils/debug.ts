@@ -4,8 +4,8 @@
  */
 
 export const DEBUG_FLAGS = {
-  VIDEO_PLAYER: true,  // Set to true to see VideoPlayer logs (enabled for debugging playback)
-  TRIM: true,          // Trim handle logs (enabled by default)
+  VIDEO_PLAYER: false,  // Set to true to see VideoPlayer logs (enabled for debugging playback)
+  TRIM: false,          // Trim handle logs (enabled by default)
   TIMELINE: false,     // Timeline state logs
   PLAYBACK: false,     // Playback state logs
   RECORDING: false,    // Recording logs
