@@ -9,6 +9,10 @@
     "dist/**/*",
     "electron/**/*"
   ],
+  "asarUnpack": [
+    "node_modules/@ffmpeg-installer/**/*",
+    "node_modules/@ffprobe-installer/**/*"
+  ],
   "extraMetadata": {
     "main": "electron/main.js"
   },
@@ -21,13 +25,14 @@
       }
     ],
     "icon": "build/icon.icns",
-    "entitlements": "entitlements.mac.plist",
-    "entitlementsInherit": "entitlements.mac.inherit.plist",
-    "hardenedRuntime": true,
+    "hardenedRuntime": false,
     "gatekeeperAssess": false,
+    "entitlements": "build/entitlements.mac.plist",
+    "entitlementsInherit": "build/entitlements.mac.plist",
     "extendInfo": {
       "NSCameraUsageDescription": "ClipForge needs access to your camera for webcam recording.",
       "NSMicrophoneUsageDescription": "ClipForge needs access to your microphone for audio recording.",
+      "NSScreenCaptureUsageDescription": "ClipForge needs access to screen recording to capture your screen.",
       "NSDocumentsFolderUsageDescription": "ClipForge needs access to your documents to save and load projects.",
       "NSDownloadsFolderUsageDescription": "ClipForge needs access to your downloads to import media files.",
       "NSDesktopFolderUsageDescription": "ClipForge needs access to your desktop to save exports."

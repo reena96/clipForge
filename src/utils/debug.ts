@@ -10,6 +10,7 @@ export const DEBUG_FLAGS = {
   PLAYBACK: false,     // Playback state logs
   RECORDING: false,    // Recording logs
   EXPORT: false,       // Export logs
+  DRAG_DROP: false,    // Drag and drop logs
 };
 
 // Check localStorage for debug flags

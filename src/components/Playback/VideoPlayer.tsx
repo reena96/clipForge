@@ -50,36 +50,41 @@ export function VideoPlayer() {
 
     if (activeClip) {
       // Check if it's a URL (demo clips) or a media library item
+      let newSource = '';
+
       if (activeClip.mediaId.startsWith('http')) {
         // Demo clip with URL
         debugLog('VIDEO_PLAYER', '🌐 Using demo URL:', activeClip.mediaId);
-        setVideoSource(activeClip.mediaId);
+        newSource = activeClip.mediaId;
       } else {
         // Media library item
         const mediaItem = getItemById(activeClip.mediaId);
         debugLog('VIDEO_PLAYER', '📁 Found media item:', mediaItem?.name);
         if (mediaItem) {
           // For Electron, use file:// protocol directly (webSecurity is disabled)
-          const mediaUrl = `file://${mediaItem.path}`;
-          debugLog('VIDEO_PLAYER', '💾 Setting media URL:', mediaUrl);
-          setVideoSource(mediaUrl);
+          newSource = `file://${mediaItem.path}`;
+          debugLog('VIDEO_PLAYER', '💾 Media URL:', newSource);
         } else {
-          debugLog('VIDEO_PLAYER', '⚠️ Media item not found, using fallback');
-          // Fallback to demo video if media not found
-          setVideoSource('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4');
+          debugLog('VIDEO_PLAYER', '⚠️ Media item not found, clearing video');
         }
       }
-    } else {
-      debugLog('VIDEO_PLAYER', '❌ No active clip at playhead, using demo video');
-      // No clip at playhead, use demo video
-      setVideoSource('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4');
-    }
-  }, [playhead, clips, getItemById]);
 
-  // Sync timeline playhead → video.currentTime (when not playing)
+      // Always update source state - React won't reload the video if src hasn't changed
+      debugLog('VIDEO_PLAYER', '🔄 Setting video source to:', newSource, '(was:', videoSource, ')');
+      setVideoSource(newSource);
+    } else {
+      debugLog('VIDEO_PLAYER', '❌ No active clip at playhead, clearing video');
+      // No clip at playhead, clear video
+      if (videoSource !== '') {
+        setVideoSource('');
+      }
+    }
+  }, [playhead, clips, getItemById, videoSource]);
+
+  // Sync timeline playhead → video.currentTime (when not playing OR when video source changes)
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || isPlaying) return;
+    if (!video) return;
 
     // Find the active clip to calculate the correct video time
     const activeClip = clips.find((clip) => {
@@ -93,12 +98,16 @@ export function VideoPlayer() {
       // Calculate video time relative to clip start + trim offset
       const timeIntoClip = playhead - activeClip.startTime;
       const videoTime = activeClip.trimStart + timeIntoClip;
+
+      debugLog('VIDEO_PLAYER', '🎯 Setting video.currentTime to:', videoTime.toFixed(2),
+        'for playhead:', playhead.toFixed(2), 'timeIntoClip:', timeIntoClip.toFixed(2));
+
       video.currentTime = videoTime;
     } else {
       // No active clip, just use playhead as-is
       video.currentTime = playhead;
     }
-  }, [playhead, isPlaying, clips]);
+  }, [playhead, clips, videoSource]); // Also run when videoSource changes!
 
   // Sync video.currentTime → timeline playhead (during playback)
   useEffect(() => {
@@ -215,10 +224,36 @@ export function VideoPlayer() {
 
     if (isPlaying) {
       debugLog('VIDEO_PLAYER', '▶️ Playing video, source:', videoSource);
-      video.play().catch((err) => {
-        console.error('Failed to play video:', err);
-        pause();
-      });
+
+      // Wait for video to be ready before playing
+      const playWhenReady = () => {
+        video.play().catch((err) => {
+          // Ignore "interrupted by new load request" - this is expected when rapidly changing sources
+          if (err.name === 'AbortError') {
+            debugLog('VIDEO_PLAYER', '⚠️ Play interrupted (source changed) - ignoring');
+            return;
+          }
+          console.error('Failed to play video:', err);
+          pause();
+        });
+      };
+
+      // If video is already ready, play immediately
+      if (video.readyState >= 3) { // HAVE_FUTURE_DATA or greater
+        playWhenReady();
+      } else {
+        // Otherwise wait for canplay event
+        const handleCanPlay = () => {
+          debugLog('VIDEO_PLAYER', '✅ Video ready, playing now');
+          playWhenReady();
+        };
+        video.addEventListener('canplay', handleCanPlay, { once: true });
+
+        // Cleanup if component unmounts before video is ready
+        return () => {
+          video.removeEventListener('canplay', handleCanPlay);
+        };
+      }
     } else {
       debugLog('VIDEO_PLAYER', '⏸️ Pausing video');
       video.pause();
@@ -258,7 +293,7 @@ export function VideoPlayer() {
       <video
         ref={videoRef}
         className={styles.video}
-        src={videoSource}
+        src={videoSource || undefined}
         // Source is dynamically set based on clip at playhead
       >
         Your browser does not support the video tag.

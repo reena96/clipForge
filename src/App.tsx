@@ -7,6 +7,7 @@ import { usePlaybackStore, SPEED_OPTIONS } from './store/playbackStore';
 import { useMediaLibraryStore, MediaItem } from './store/mediaLibraryStore';
 import { useAutoSave } from './hooks/useAutoSave';
 import { initializeExportListeners } from './store/exportStore';
+import { debugLog } from './utils/debug';
 import { TimelineEditor } from './components/Timeline/TimelineEditor';
 import { TimelineMinimap } from './components/Timeline/TimelineMinimap';
 import { TimelineControls } from './components/Timeline/TimelineControls';
@@ -93,7 +94,7 @@ function App() {
     const clip = event.active.data.current?.clip as TimelineClip | undefined;
     const mediaItem = event.active.data.current?.mediaItem as MediaItem | undefined;
 
-    console.log('Drag start:', { clip, mediaItem });
+    debugLog('DRAG_DROP', 'Drag start:', { clip, mediaItem });
 
     if (clip) {
       setActiveClip(clip);
@@ -107,7 +108,7 @@ function App() {
     const clip = active.data.current?.clip as TimelineClip | undefined;
     const mediaItem = active.data.current?.mediaItem as MediaItem | undefined;
 
-    console.log('Drag end:', { clip, mediaItem, over, delta });
+    debugLog('DRAG_DROP', 'Drag end:', { clip, mediaItem, over, delta });
 
     // Case 1: Dragging an existing clip
     if (clip) {
@@ -132,7 +133,7 @@ function App() {
     }
     // Case 2: Dragging media from library
     else if (mediaItem) {
-      console.log('Dropping media item:', mediaItem);
+      debugLog('DRAG_DROP', 'Dropping media item:', mediaItem);
 
       // Get the drop position on the timeline
       const timelineContainer = document.querySelector('[data-timeline-container]');
@@ -164,7 +165,7 @@ function App() {
         trackId = 'overlay';
       }
 
-      console.log('Creating clip:', { startTime, trackId, dropX, dropY, zoom });
+      debugLog('DRAG_DROP', 'Creating clip:', { startTime, trackId, dropX, dropY, zoom });
 
       // Create new clip from media item
       const newClip: TimelineClip = {
@@ -179,7 +180,7 @@ function App() {
 
       addClip(newClip);
       setActiveMedia(null);
-      console.log('Clip created:', newClip);
+      debugLog('DRAG_DROP', 'Clip created:', newClip);
     } else {
       setActiveClip(null);
       setActiveMedia(null);

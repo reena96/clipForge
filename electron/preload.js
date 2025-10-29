@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('electron', {
     const validChannels = [
       'open-file-dialog',
       'save-file-dialog',
+      'save-export-dialog',
       'import-video',
       'export-video',
       'cancel-export',
