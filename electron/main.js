@@ -60,8 +60,8 @@ function createWindow() {
     mainWindow.webContents.openDevTools();
   } else {
     mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
-    // Open dev tools in production for debugging
-    mainWindow.webContents.openDevTools();
+    // Developer tools are disabled in production
+    // To enable: View → Toggle Developer Tools (Cmd+Option+I / Ctrl+Shift+I)
   }
 }
 

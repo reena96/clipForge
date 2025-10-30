@@ -1,0 +1,195 @@
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-index-modal-backdrop);
+  animation: fadeIn 0.2s var(--easing-default);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.dialog {
+  background: linear-gradient(135deg, rgba(44, 44, 46, 0.98) 0%, rgba(28, 28, 30, 0.98) 100%);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid rgba(72, 72, 74, 0.6);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  max-width: 600px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  animation: slideUp 0.3s var(--easing-default);
+  z-index: var(--z-index-modal);
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--spacing-lg) 0;
+  line-height: var(--line-height-tight);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.input,
+.select {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: linear-gradient(135deg, rgba(28, 28, 30, 0.8), rgba(28, 28, 30, 0.6));
+  border: 1px solid rgba(72, 72, 74, 0.5);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  transition: all var(--transition-fast) var(--easing-default);
+  outline: none;
+}
+
+.input:focus,
+.select:focus {
+  border-color: var(--color-primary);
+  background: linear-gradient(135deg, rgba(28, 28, 30, 0.9), rgba(28, 28, 30, 0.7));
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--spacing-sm);
+}
+
+.presetCard {
+  background: linear-gradient(135deg, rgba(58, 58, 60, 0.5), rgba(28, 28, 30, 0.7));
+  border: 1px solid rgba(72, 72, 74, 0.4);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  cursor: pointer;
+  transition: all var(--transition-fast) var(--easing-default);
+  text-align: center;
+}
+
+.presetCard:hover {
+  border-color: var(--color-primary);
+  background: linear-gradient(135deg, rgba(58, 58, 60, 0.7), rgba(28, 28, 30, 0.8));
+  box-shadow: 0 0 16px rgba(10, 132, 255, 0.2);
+}
+
+.presetCard.selected {
+  border-color: var(--color-primary);
+  border-width: 2px;
+  background: linear-gradient(135deg, rgba(10, 132, 255, 0.15), rgba(10, 132, 255, 0.1));
+  box-shadow: 0 0 20px rgba(10, 132, 255, 0.3), 0 0 0 1px rgba(10, 132, 255, 0.2) inset;
+}
+
+.presetName {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.presetDescription {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.presetSpecs {
+  font-size: var(--font-size-xs);
+  font-family: var(--font-family-mono);
+  color: var(--color-text-tertiary);
+}
+
+.actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: flex-end;
+}
+
+.cancelButton,
+.createButton {
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: all var(--transition-fast) var(--easing-default);
+}
+
+.cancelButton {
+  background: linear-gradient(135deg, rgba(58, 58, 60, 0.8), rgba(44, 44, 46, 0.9));
+  border: 1px solid rgba(72, 72, 74, 0.5);
+  color: var(--color-text-primary);
+}
+
+.cancelButton:hover {
+  background: linear-gradient(135deg, rgba(72, 72, 74, 0.9), rgba(58, 58, 60, 1));
+  border-color: rgba(72, 72, 74, 0.7);
+}
+
+.createButton {
+  background: linear-gradient(135deg, var(--color-primary), rgba(10, 132, 255, 0.9));
+  border: none;
+  color: var(--color-text-primary);
+  box-shadow: 0 2px 8px rgba(10, 132, 255, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+}
+
+.createButton:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(10, 132, 255, 1), var(--color-primary-hover));
+  box-shadow: 0 4px 12px rgba(10, 132, 255, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+  transform: translateY(-1px);
+}
+
+.createButton:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.createButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

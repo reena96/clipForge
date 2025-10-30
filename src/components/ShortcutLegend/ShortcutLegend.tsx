@@ -19,14 +19,16 @@ export function ShortcutLegend({ shortcuts, onClose }: Props) {
           {Object.entries(groupShortcuts(shortcuts)).map(([category, items]) => (
             <div key={category} className={styles.category}>
               <h3>{category}</h3>
-              {items.map((shortcut, i) => (
-                <div key={i} className={styles.row}>
-                  <span className={styles.description}>{shortcut.description}</span>
-                  <kbd className={styles.key}>
-                    {formatShortcut(shortcut)}
-                  </kbd>
-                </div>
-              ))}
+              <div className={styles.grid}>
+                {items.map((shortcut, i) => (
+                  <div key={i} className={styles.shortcutItem}>
+                    <span className={styles.description}>{shortcut.description}</span>
+                    <kbd className={styles.key}>
+                      {formatShortcut(shortcut)}
+                    </kbd>
+                  </div>
+                ))}
+              </div>
             </div>
           ))}
         </div>
@@ -50,6 +52,44 @@ function formatShortcut(shortcut: Shortcut): string {
   if (shortcut.ctrl) parts.push('⌘');
   if (shortcut.shift) parts.push('⇧');
   if (shortcut.alt) parts.push('⌥');
-  parts.push(shortcut.key.toUpperCase());
+
+  // Format special keys with proper symbols
+  let keyDisplay = shortcut.key;
+  switch (shortcut.key.toLowerCase()) {
+    case ' ':
+      keyDisplay = 'Space';
+      break;
+    case 'delete':
+      keyDisplay = '⌫';
+      break;
+    case 'arrowleft':
+      keyDisplay = '←';
+      break;
+    case 'arrowright':
+      keyDisplay = '→';
+      break;
+    case 'arrowup':
+      keyDisplay = '↑';
+      break;
+    case 'arrowdown':
+      keyDisplay = '↓';
+      break;
+    case '=':
+      keyDisplay = '+';
+      break;
+    case '-':
+      keyDisplay = '−';
+      break;
+    case ',':
+      keyDisplay = '<';
+      break;
+    case '.':
+      keyDisplay = '>';
+      break;
+    default:
+      keyDisplay = shortcut.key.toUpperCase();
+  }
+
+  parts.push(keyDisplay);
   return parts.join(' ');
 }
