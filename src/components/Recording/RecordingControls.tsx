@@ -15,7 +15,7 @@ export function RecordingControls() {
   const [permissionErrorMode, setPermissionErrorMode] = useState<RecordingMode>('screen');
   const { isRecording, countdown, duration, isPaused } = useRecordingStore();
   const { requestPermissionsAndStartCountdown, stopRecording, cancelCountdown, pauseRecording, resumeRecording } = useRecordingStore();
-  const { importMedia, getItemById } = useMediaLibraryStore();
+  const { importMedia } = useMediaLibraryStore();
   const { addClip, history } = useTimelineStore();
 
   const handleStartRecording = async () => {
@@ -50,15 +50,18 @@ export function RecordingControls() {
       await importMedia([filePath]);
 
       // Find the newly imported media item by file path
-      // The media ID is derived from the file path
-      const mediaId = filePath;
-      const mediaItem = getItemById(mediaId);
+      // Media items are identified by generated IDs, so we need to find by path
+      const { items } = useMediaLibraryStore.getState();
+      const mediaItem = items.find((item) => item.path === filePath);
 
       if (!mediaItem) {
-        console.error('Failed to find imported media item');
+        console.error('Failed to find imported media item with path:', filePath);
+        console.error('Available items:', items.map(i => ({ id: i.id, path: i.path })));
         alert('Recording saved but could not be added to timeline. Please drag it from the media library.');
         return;
       }
+
+      console.log('Found media item:', mediaItem.id);
 
       // Add clip to timeline at current playhead position
       const playhead = history.present.playhead;
