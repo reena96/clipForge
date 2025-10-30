@@ -50,7 +50,20 @@ function MediaCard({ item }: MediaCardProps) {
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     removeMedia(item.id);
+  };
+
+  // Filter out drag events when clicking delete button
+  const dragListeners = {
+    ...listeners,
+    onPointerDown: (e: React.PointerEvent) => {
+      // Don't start drag if clicking delete button
+      if ((e.target as HTMLElement).closest(`.${styles.deleteBtn}`)) {
+        return;
+      }
+      listeners?.onPointerDown?.(e);
+    },
   };
 
   return (
@@ -60,7 +73,7 @@ function MediaCard({ item }: MediaCardProps) {
         isDragging ? styles.dragging : ''
       }`}
       onClick={handleClick}
-      {...listeners}
+      {...dragListeners}
       {...attributes}
     >
       <div className={styles.thumbnailContainer}>
