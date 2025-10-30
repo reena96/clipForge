@@ -143,6 +143,10 @@ function setupIpcHandlers() {
       const bufferData = Buffer.from(buffer);
       await fs.writeFile(filePath, bufferData);
 
+      // Wait a bit to ensure file is fully written and flushed to disk
+      // This is important for WebM files to have proper metadata
+      await new Promise(resolve => setTimeout(resolve, 500));
+
       return filePath;
     } catch (error) {
       console.error('Failed to save recording:', error);
@@ -177,6 +181,8 @@ function setupIpcHandlers() {
       ]);
 
       const metadata = JSON.parse(stdout);
+      console.log('FFprobe raw metadata:', JSON.stringify(metadata, null, 2));
+
       const videoStream = metadata.streams.find((s) => s.codec_type === 'video');
       const audioStream = metadata.streams.find((s) => s.codec_type === 'audio');
 
@@ -187,8 +193,35 @@ function setupIpcHandlers() {
         fps = den ? num / den : num;
       }
 
-      return {
-        duration: parseFloat(metadata.format.duration) || 0,
+      // Try multiple sources for duration (WebM files might not have format.duration)
+      let duration = parseFloat(metadata.format.duration);
+
+      if (!duration || duration <= 0) {
+        console.warn('format.duration is missing or invalid, trying stream duration');
+
+        // Try video stream duration
+        if (videoStream?.duration) {
+          duration = parseFloat(videoStream.duration);
+        }
+        // Try audio stream duration as fallback
+        else if (audioStream?.duration) {
+          duration = parseFloat(audioStream.duration);
+        }
+        // Calculate from stream tags if available
+        else if (videoStream?.tags?.DURATION) {
+          // Tags can have duration in format "HH:MM:SS.mmm"
+          const durationStr = videoStream.tags.DURATION;
+          const parts = durationStr.split(':');
+          if (parts.length === 3) {
+            duration = parseInt(parts[0]) * 3600 + parseInt(parts[1]) * 60 + parseFloat(parts[2]);
+          }
+        }
+
+        console.log('Calculated duration from stream:', duration);
+      }
+
+      const result = {
+        duration: duration || 0,
         width: videoStream?.width || 0,
         height: videoStream?.height || 0,
         fps: fps || 0,
@@ -197,6 +230,9 @@ function setupIpcHandlers() {
         size: parseInt(metadata.format.size) || 0,
         hasVideo: !!videoStream,
       };
+
+      console.log('Extracted metadata result:', result);
+      return result;
     } catch (err) {
       console.error('FFprobe error:', err);
       console.error('FFprobe error details:', {
