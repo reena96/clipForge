@@ -265,6 +265,14 @@ function App() {
 
   // Project handlers
   const handleCreateProject = (name: string, width: number, height: number, frameRate: number) => {
+    // Clear timeline and media library for new project
+    const { removeAllClips } = useTimelineStore.getState();
+    const { clearAllMedia } = useMediaLibraryStore.getState();
+
+    removeAllClips();
+    clearAllMedia();
+
+    // Create new project
     const { createProject } = useProjectStore.getState();
     createProject(name, width, height, frameRate);
   };

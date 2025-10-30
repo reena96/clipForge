@@ -38,6 +38,7 @@ interface MediaLibraryStore {
   // Media Operations
   importMedia: (filePaths: string[]) => Promise<void>;
   removeMedia: (id: string) => void;
+  clearAllMedia: () => void;
 
   // View Operations
   setViewMode: (mode: 'grid' | 'list') => void;
@@ -142,6 +143,13 @@ export const useMediaLibraryStore = create<MediaLibraryStore>((set, get) => ({
       items: state.items.filter((item) => item.id !== id),
       selectedItems: state.selectedItems.filter((itemId) => itemId !== id),
     }));
+  },
+
+  clearAllMedia: () => {
+    set({
+      items: [],
+      selectedItems: [],
+    });
   },
 
   setViewMode: (mode: 'grid' | 'list') => {
