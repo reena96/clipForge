@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { useProjectStore } from './projectStore';
+import { clipContainsTime } from '@/utils/timelineUtils';
 
 /**
  * Timeline Clip Data Structure
@@ -308,13 +309,7 @@ export const useTimelineStore = create<TimelineStore>((set, get) => ({
 
   getClipsAtTime: (time) => {
     const { clips } = get().history.present;
-    return clips.filter((c) => {
-      const effectiveStart = c.startTime;
-      const effectiveDuration = c.duration - c.trimStart - c.trimEnd;
-      const effectiveEnd = effectiveStart + effectiveDuration;
-
-      return effectiveStart <= time && effectiveEnd >= time;
-    });
+    return clips.filter((c) => clipContainsTime(c, time));
   },
 
   getTotalDuration: () => {
