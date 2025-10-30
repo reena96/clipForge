@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useRecordingStore } from '@/store/recordingStore';
+import { useMediaLibraryStore } from '@/store/mediaLibraryStore';
+import { useTimelineStore } from '@/store/timelineStore';
 import { PermissionErrorDialog } from './PermissionErrorDialog';
 import styles from './RecordingControls.module.css';
 
@@ -13,6 +15,8 @@ export function RecordingControls() {
   const [permissionErrorMode, setPermissionErrorMode] = useState<RecordingMode>('screen');
   const { isRecording, countdown, duration, isPaused } = useRecordingStore();
   const { requestPermissionsAndStartCountdown, stopRecording, cancelCountdown, pauseRecording, resumeRecording } = useRecordingStore();
+  const { importMedia, getItemById } = useMediaLibraryStore();
+  const { addClip, history } = useTimelineStore();
 
   const handleStartRecording = async () => {
     try {
@@ -40,7 +44,39 @@ export function RecordingControls() {
     try {
       const filePath = await stopRecording();
       console.log('Recording saved to:', filePath);
-      // TODO: Show toast with quick actions (Task 5)
+
+      // Import the recording to media library
+      console.log('Importing recording to media library...');
+      await importMedia([filePath]);
+
+      // Find the newly imported media item by file path
+      // The media ID is derived from the file path
+      const mediaId = filePath;
+      const mediaItem = getItemById(mediaId);
+
+      if (!mediaItem) {
+        console.error('Failed to find imported media item');
+        alert('Recording saved but could not be added to timeline. Please drag it from the media library.');
+        return;
+      }
+
+      // Add clip to timeline at current playhead position
+      const playhead = history.present.playhead;
+      const newClip = {
+        id: `clip-${Date.now()}`,
+        mediaId: mediaItem.id,
+        trackId: 'main' as const,
+        startTime: playhead,
+        duration: mediaItem.duration,
+        trimStart: 0,
+        trimEnd: 0,
+      };
+
+      addClip(newClip);
+      console.log('Recording added to timeline at', playhead, 'seconds');
+
+      // Show success message
+      alert(`Recording saved and added to timeline at ${formatTime(playhead)}!`);
     } catch (error) {
       const errorMessage = (error as Error).message || '';
 
@@ -53,6 +89,12 @@ export function RecordingControls() {
       console.error('Failed to stop recording:', error);
       alert('Failed to save recording. Please try again.');
     }
+  };
+
+  const formatTime = (seconds: number): string => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
   const formatDuration = (seconds: number) => {
