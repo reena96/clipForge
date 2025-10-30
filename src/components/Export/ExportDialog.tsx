@@ -44,12 +44,18 @@ export function ExportDialog({ onClose }: ExportDialogProps) {
   const exportTime = estimateExportTime(duration);
 
   const handleSelectOutputPath = async () => {
+    console.log('Browse button clicked!');
+    console.log('window.electron:', window.electron);
+
     if (!window.electron) {
       alert('Electron API not available');
       return;
     }
 
-    const path = await window.electron.invoke('save-file-dialog');
+    console.log('Calling save-export-dialog with format:', preset.format);
+    const path = await window.electron.invoke('save-export-dialog', preset.format);
+    console.log('Got path:', path);
+
     if (path) {
       // Append format extension if not present
       const pathWithExtension = path.endsWith(`.${preset.format}`)

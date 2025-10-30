@@ -3,11 +3,13 @@ import { useTimelineStore } from '@/store/timelineStore';
 import { usePlaybackStore } from '@/store/playbackStore';
 import { useMediaLibraryStore } from '@/store/mediaLibraryStore';
 import { debugLog } from '@/utils/debug';
+import { clipContainsTime } from '@/utils/timelineUtils';
 import styles from './VideoPlayer.module.css';
 
 export function VideoPlayer() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoSource, setVideoSource] = useState<string>('');
+  const [sourceVersion, setSourceVersion] = useState<number>(0); // Force effect re-run
 
   const { playhead, clips } = useTimelineStore((state) => state.history.present);
   const setPlayhead = useTimelineStore((state) => state.setPlayhead);
@@ -15,6 +17,7 @@ export function VideoPlayer() {
 
   const { isPlaying, playbackSpeed, loopEnabled, loopStart, loopEnd } = usePlaybackStore();
   const pause = usePlaybackStore((state) => state.pause);
+  const play = usePlaybackStore((state) => state.play);
 
   // Log when playing state changes
   useEffect(() => {
@@ -31,12 +34,14 @@ export function VideoPlayer() {
     debugLog('VIDEO_PLAYER', '📍 Playhead changed to:', playhead.toFixed(2), 'seconds');
 
     // Find the clip at the current playhead position
-    const activeClip = clips.find((clip) => {
-      const effectiveStart = clip.startTime;
-      const effectiveDuration = clip.duration - clip.trimStart - clip.trimEnd;
-      const effectiveEnd = effectiveStart + effectiveDuration;
-      return effectiveStart <= playhead && effectiveEnd >= playhead;
-    });
+    // If multiple clips overlap, pick the one that starts latest (most recent)
+    const matchingClips = clips.filter((clip) => clipContainsTime(clip, playhead));
+
+    const activeClip = matchingClips.length > 0
+      ? matchingClips.reduce((latest, current) =>
+          current.startTime > latest.startTime ? current : latest
+        )
+      : undefined;
 
     debugLog('VIDEO_PLAYER', '🎬 Active clip at playhead:', activeClip ? {
       id: activeClip.id,
@@ -50,55 +55,75 @@ export function VideoPlayer() {
 
     if (activeClip) {
       // Check if it's a URL (demo clips) or a media library item
+      let newSource = '';
+
       if (activeClip.mediaId.startsWith('http')) {
         // Demo clip with URL
         debugLog('VIDEO_PLAYER', '🌐 Using demo URL:', activeClip.mediaId);
-        setVideoSource(activeClip.mediaId);
+        newSource = activeClip.mediaId;
       } else {
         // Media library item
         const mediaItem = getItemById(activeClip.mediaId);
         debugLog('VIDEO_PLAYER', '📁 Found media item:', mediaItem?.name);
         if (mediaItem) {
           // For Electron, use file:// protocol directly (webSecurity is disabled)
-          const mediaUrl = `file://${mediaItem.path}`;
-          debugLog('VIDEO_PLAYER', '💾 Setting media URL:', mediaUrl);
-          setVideoSource(mediaUrl);
+          newSource = `file://${mediaItem.path}`;
+          debugLog('VIDEO_PLAYER', '💾 Media URL:', newSource);
         } else {
-          debugLog('VIDEO_PLAYER', '⚠️ Media item not found, using fallback');
-          // Fallback to demo video if media not found
-          setVideoSource('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4');
+          debugLog('VIDEO_PLAYER', '⚠️ Media item not found, clearing video');
         }
       }
-    } else {
-      debugLog('VIDEO_PLAYER', '❌ No active clip at playhead, using demo video');
-      // No clip at playhead, use demo video
-      setVideoSource('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4');
-    }
-  }, [playhead, clips, getItemById]);
 
-  // Sync timeline playhead → video.currentTime (when not playing)
+      // Always update source state - React won't reload the video if src hasn't changed
+      debugLog('VIDEO_PLAYER', '🔄 Setting video source to:', newSource, '(was:', videoSource, ')');
+      setVideoSource(newSource);
+    } else {
+      debugLog('VIDEO_PLAYER', '❌ No active clip at playhead, clearing video');
+      // No clip at playhead, clear video
+      if (videoSource !== '') {
+        setVideoSource('');
+      }
+    }
+  }, [playhead, clips, getItemById, videoSource]);
+
+  // Sync timeline playhead → video.currentTime (when not playing OR when video source changes)
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || isPlaying) return;
+    if (!video) return;
 
     // Find the active clip to calculate the correct video time
-    const activeClip = clips.find((clip) => {
-      const effectiveStart = clip.startTime;
-      const effectiveDuration = clip.duration - clip.trimStart - clip.trimEnd;
-      const effectiveEnd = effectiveStart + effectiveDuration;
-      return effectiveStart <= playhead && effectiveEnd >= playhead;
-    });
+    // If multiple clips overlap, pick the one that starts latest
+    const matchingClips = clips.filter((clip) => clipContainsTime(clip, playhead));
+
+    const activeClip = matchingClips.length > 0
+      ? matchingClips.reduce((latest, current) =>
+          current.startTime > latest.startTime ? current : latest
+        )
+      : undefined;
 
     if (activeClip) {
       // Calculate video time relative to clip start + trim offset
       const timeIntoClip = playhead - activeClip.startTime;
       const videoTime = activeClip.trimStart + timeIntoClip;
+
+      debugLog('VIDEO_PLAYER', '🎯 Setting video.currentTime to:', videoTime.toFixed(2),
+        'for playhead:', playhead.toFixed(2), 'timeIntoClip:', timeIntoClip.toFixed(2));
+
       video.currentTime = videoTime;
     } else {
       // No active clip, just use playhead as-is
       video.currentTime = playhead;
     }
-  }, [playhead, isPlaying, clips]);
+  }, [playhead, clips, videoSource]); // Also run when videoSource changes!
+
+  // Track whether we were playing when clip ended (for resuming after transition)
+  const wasPlayingRef = useRef(false);
+  const transitionHandledRef = useRef(false);
+
+  // Update wasPlayingRef whenever isPlaying changes
+  useEffect(() => {
+    wasPlayingRef.current = isPlaying;
+  }, [isPlaying]);
 
   // Sync video.currentTime → timeline playhead (during playback)
   useEffect(() => {
@@ -110,19 +135,31 @@ export function VideoPlayer() {
 
       if (isPlaying) {
         // Find the active clip to calculate timeline position
-        const activeClip = clips.find((clip) => {
-          const effectiveStart = clip.startTime;
-          const effectiveDuration = clip.duration - clip.trimStart - clip.trimEnd;
-          const effectiveEnd = effectiveStart + effectiveDuration;
-          return effectiveStart <= playhead && effectiveEnd >= playhead;
-        });
+        // If multiple clips overlap, pick the one that starts latest
+        const matchingClips = clips.filter((clip) => clipContainsTime(clip, playhead));
+
+        const activeClip = matchingClips.length > 0
+          ? matchingClips.reduce((latest, current) =>
+              current.startTime > latest.startTime ? current : latest
+            )
+          : undefined;
 
         if (activeClip) {
           // Calculate timeline position from video time
           const videoTime = video.currentTime;
           const timeIntoClip = videoTime - activeClip.trimStart;
           const timelinePosition = activeClip.startTime + timeIntoClip;
-          setPlayhead(timelinePosition);
+
+          // Clamp to clip boundaries to handle floating point precision issues
+          // This prevents playhead from going slightly before clip start due to video.currentTime rounding
+          const clampedPosition = Math.max(activeClip.startTime, timelinePosition);
+
+          if (clampedPosition !== timelinePosition) {
+            debugLog('VIDEO_PLAYER', '⚠️ Clamped playhead from', timelinePosition.toFixed(4), 'to', clampedPosition.toFixed(4),
+              '(prevented jumping to previous clip)');
+          }
+
+          setPlayhead(clampedPosition);
 
           // Check if we've reached the end of the clip
           const effectiveDuration = activeClip.duration - activeClip.trimStart - activeClip.trimEnd;
@@ -146,10 +183,13 @@ export function VideoPlayer() {
               duration: c.duration - c.trimStart - c.trimEnd
             })));
 
+            // Find next clip with tolerance for small gaps/overlaps (0.1s)
+            const TRANSITION_TOLERANCE = 0.1;
             const nextClip = clips
               .filter(c => c.trackId === activeClip.trackId)
-              .sort((a, b) => a.startTime - b.startTime)
-              .find(c => c.startTime >= clipEndTime);
+              .filter(c => c.id !== activeClip.id) // Exclude current clip
+              .filter(c => c.startTime >= clipEndTime - TRANSITION_TOLERANCE) // Allow small overlaps
+              .sort((a, b) => a.startTime - b.startTime)[0]; // Get earliest one
 
             debugLog('VIDEO_PLAYER', '🎬 Clip ended:', {
               activeClipId: activeClip.id,
@@ -164,6 +204,13 @@ export function VideoPlayer() {
               // Move to next clip
               debugLog('VIDEO_PLAYER', '▶️ Moving to next clip:', nextClip.id, 'at time:', nextClip.startTime);
               setPlayhead(nextClip.startTime);
+              // Increment version to force isPlaying effect to re-run (needed for same-source clips)
+              setSourceVersion(v => v + 1);
+              // Mark transition as handled so handleEnded doesn't duplicate work
+              transitionHandledRef.current = true;
+              setTimeout(() => {
+                transitionHandledRef.current = false;
+              }, 100); // Reset after 100ms
             } else {
               // No next clip, pause playback
               debugLog('VIDEO_PLAYER', '⏸️ No next clip found, pausing playback');
@@ -185,18 +232,74 @@ export function VideoPlayer() {
     };
 
     const handleEnded = () => {
-      debugLog('VIDEO_PLAYER', '🏁 Video "ended" event fired (ignoring - handleTimeUpdate handles transitions)');
+      debugLog('VIDEO_PLAYER', '🏁 Video "ended" event fired');
 
-      // Only handle loop case here - clip transitions are handled by handleTimeUpdate
+      // If handleTimeUpdate already handled the transition, resume playback
+      // (We must have been playing if we got an ended event during playback)
+      if (transitionHandledRef.current) {
+        debugLog('VIDEO_PLAYER', '✓ Transition already handled by handleTimeUpdate');
+        debugLog('VIDEO_PLAYER', '▶️ Resuming playback for next clip');
+        play();
+        return;
+      }
+
+      // Handle loop case
       if (loopEnabled) {
         debugLog('VIDEO_PLAYER', '🔁 Loop enabled, restarting from:', loopStart);
         setPlayhead(loopStart);
+        return;
       }
 
-      // Note: We don't pause here because:
-      // 1. handleTimeUpdate already handles moving to next clip
-      // 2. This "ended" event often fires from the OLD video after we've switched sources
-      // 3. Pausing here would incorrectly stop playback when transitioning between clips
+      // Find the active clip (the one that just ended)
+      const matchingClips = clips.filter((clip) => clipContainsTime(clip, playhead));
+      const activeClip = matchingClips.length > 0
+        ? matchingClips.reduce((latest, current) =>
+            current.startTime > latest.startTime ? current : latest
+          )
+        : undefined;
+
+      if (activeClip) {
+        const effectiveDuration = activeClip.duration - activeClip.trimStart - activeClip.trimEnd;
+        const clipEndTime = activeClip.startTime + effectiveDuration;
+        const TRANSITION_TOLERANCE = 0.1;
+
+        debugLog('VIDEO_PLAYER', '🔍 Video ended, looking for next clip on track:', activeClip.trackId);
+
+        const nextClip = clips
+          .filter(c => c.trackId === activeClip.trackId)
+          .filter(c => c.id !== activeClip.id)
+          .filter(c => c.startTime >= clipEndTime - TRANSITION_TOLERANCE)
+          .sort((a, b) => a.startTime - b.startTime)[0];
+
+        debugLog('VIDEO_PLAYER', '🎬 Clip ended via "ended" event:', {
+          activeClipId: activeClip.id,
+          clipEndTime: clipEndTime.toFixed(2),
+          nextClipFound: !!nextClip,
+          nextClipId: nextClip?.id,
+        });
+
+        if (nextClip) {
+          // Move to next clip (same as handleTimeUpdate)
+          debugLog('VIDEO_PLAYER', '▶️ Transitioning to next clip:', nextClip.id, 'at time:', nextClip.startTime);
+          setPlayhead(nextClip.startTime);
+          setSourceVersion(v => v + 1);
+
+          // Resume playback if we were playing before the clip ended
+          // (The pause event fires before ended event, so we use the ref)
+          if (wasPlayingRef.current) {
+            debugLog('VIDEO_PLAYER', '▶️ Resuming playback for next clip');
+            play();
+          }
+        } else {
+          // No next clip found - this is the last clip, pause playback
+          debugLog('VIDEO_PLAYER', '⏸️ Last clip ended, no next clip found - pausing playback');
+          pause();
+        }
+      } else {
+        // No active clip, just pause
+        debugLog('VIDEO_PLAYER', '⏸️ Video ended with no active clip - pausing playback');
+        pause();
+      }
     };
 
     video.addEventListener('timeupdate', handleTimeUpdate);
@@ -206,7 +309,7 @@ export function VideoPlayer() {
       video.removeEventListener('timeupdate', handleTimeUpdate);
       video.removeEventListener('ended', handleEnded);
     };
-  }, [isPlaying, loopEnabled, loopStart, loopEnd, setPlayhead, pause, clips, playhead]);
+  }, [isPlaying, loopEnabled, loopStart, loopEnd, setPlayhead, pause, play, clips, playhead]);
 
   // Sync isPlaying → video.play() / video.pause()
   useEffect(() => {
@@ -215,15 +318,41 @@ export function VideoPlayer() {
 
     if (isPlaying) {
       debugLog('VIDEO_PLAYER', '▶️ Playing video, source:', videoSource);
-      video.play().catch((err) => {
-        console.error('Failed to play video:', err);
-        pause();
-      });
+
+      // Wait for video to be ready before playing
+      const playWhenReady = () => {
+        video.play().catch((err) => {
+          // Ignore "interrupted by new load request" - this is expected when rapidly changing sources
+          if (err.name === 'AbortError') {
+            debugLog('VIDEO_PLAYER', '⚠️ Play interrupted (source changed) - ignoring');
+            return;
+          }
+          console.error('Failed to play video:', err);
+          pause();
+        });
+      };
+
+      // If video is already ready, play immediately
+      if (video.readyState >= 3) { // HAVE_FUTURE_DATA or greater
+        playWhenReady();
+      } else {
+        // Otherwise wait for canplay event
+        const handleCanPlay = () => {
+          debugLog('VIDEO_PLAYER', '✅ Video ready, playing now');
+          playWhenReady();
+        };
+        video.addEventListener('canplay', handleCanPlay, { once: true });
+
+        // Cleanup if component unmounts before video is ready
+        return () => {
+          video.removeEventListener('canplay', handleCanPlay);
+        };
+      }
     } else {
       debugLog('VIDEO_PLAYER', '⏸️ Pausing video');
       video.pause();
     }
-  }, [isPlaying, pause, videoSource]); // Re-run when video source changes
+  }, [isPlaying, pause, videoSource, sourceVersion]); // Re-run when video source or version changes
 
   // Sync playbackSpeed → video.playbackRate
   useEffect(() => {
@@ -253,12 +382,46 @@ export function VideoPlayer() {
     return () => video.removeEventListener('error', handleError);
   }, []);
 
+  // Sync video pause state with UI
+  // If video pauses unexpectedly (network issue, error, etc.), update UI to show play button
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const handlePause = () => {
+      // Don't interfere if we're in the middle of a transition
+      if (transitionHandledRef.current) {
+        debugLog('VIDEO_PLAYER', '⏸️ Video paused during transition, ignoring');
+        return;
+      }
+
+      // Only update store if we think we're playing but video actually paused
+      // This catches unexpected pauses (errors, interruptions, etc.)
+      if (isPlaying && video.paused) {
+        debugLog('VIDEO_PLAYER', '⚠️ Video paused unexpectedly, updating UI state');
+        pause();
+      }
+    };
+
+    const handlePlay = () => {
+      debugLog('VIDEO_PLAYER', '▶️ Video play event fired');
+    };
+
+    video.addEventListener('pause', handlePause);
+    video.addEventListener('play', handlePlay);
+
+    return () => {
+      video.removeEventListener('pause', handlePause);
+      video.removeEventListener('play', handlePlay);
+    };
+  }, [isPlaying, pause]);
+
   return (
     <div className={styles.container}>
       <video
         ref={videoRef}
         className={styles.video}
-        src={videoSource}
+        src={videoSource || undefined}
         // Source is dynamically set based on clip at playhead
       >
         Your browser does not support the video tag.

@@ -7,6 +7,8 @@ import { usePlaybackStore, SPEED_OPTIONS } from './store/playbackStore';
 import { useMediaLibraryStore, MediaItem } from './store/mediaLibraryStore';
 import { useAutoSave } from './hooks/useAutoSave';
 import { initializeExportListeners } from './store/exportStore';
+import { debugLog } from './utils/debug';
+import { snapToValidPosition, getClipEffectiveDuration, clipContainsTime } from './utils/timelineUtils';
 import { TimelineEditor } from './components/Timeline/TimelineEditor';
 import { TimelineMinimap } from './components/Timeline/TimelineMinimap';
 import { TimelineControls } from './components/Timeline/TimelineControls';
@@ -93,7 +95,7 @@ function App() {
     const clip = event.active.data.current?.clip as TimelineClip | undefined;
     const mediaItem = event.active.data.current?.mediaItem as MediaItem | undefined;
 
-    console.log('Drag start:', { clip, mediaItem });
+    debugLog('DRAG_DROP', 'Drag start:', { clip, mediaItem });
 
     if (clip) {
       setActiveClip(clip);
@@ -107,13 +109,13 @@ function App() {
     const clip = active.data.current?.clip as TimelineClip | undefined;
     const mediaItem = active.data.current?.mediaItem as MediaItem | undefined;
 
-    console.log('Drag end:', { clip, mediaItem, over, delta });
+    debugLog('DRAG_DROP', 'Drag end:', { clip, mediaItem, over, delta });
 
     // Case 1: Dragging an existing clip
     if (clip) {
-      // Calculate new start time based on delta
+      // Calculate desired start time based on delta
       const timeOffset = delta.x / zoom;
-      const newStartTime = clip.startTime + timeOffset;
+      const desiredStartTime = clip.startTime + timeOffset;
 
       // Determine track based on vertical delta
       let newTrackId = clip.trackId;
@@ -127,12 +129,28 @@ function App() {
         }
       }
 
-      moveClip(clip.id, newStartTime, newTrackId);
+      // Apply smart snapping to prevent overlaps
+      const clipDuration = getClipEffectiveDuration(clip);
+      const snappedStartTime = snapToValidPosition(
+        desiredStartTime,
+        clipDuration,
+        newTrackId,
+        clips,
+        clip.id // Exclude current clip from collision detection
+      );
+
+      debugLog('DRAG_DROP', 'Clip snapped:', {
+        desired: desiredStartTime.toFixed(2),
+        snapped: snappedStartTime.toFixed(2),
+        adjusted: snappedStartTime !== desiredStartTime
+      });
+
+      moveClip(clip.id, snappedStartTime, newTrackId);
       setActiveClip(null);
     }
     // Case 2: Dragging media from library
     else if (mediaItem) {
-      console.log('Dropping media item:', mediaItem);
+      debugLog('DRAG_DROP', 'Dropping media item:', mediaItem);
 
       // Get the drop position on the timeline
       const timelineContainer = document.querySelector('[data-timeline-container]');
@@ -150,7 +168,7 @@ function App() {
         dropX = event.activatorEvent.clientX - rect.left + delta.x;
       }
 
-      const startTime = Math.max(0, dropX / zoom);
+      const desiredStartTime = Math.max(0, dropX / zoom);
 
       // Determine track based on drop Y position
       let trackId: 'main' | 'overlay' = 'main';
@@ -164,14 +182,30 @@ function App() {
         trackId = 'overlay';
       }
 
-      console.log('Creating clip:', { startTime, trackId, dropX, dropY, zoom });
+      // Apply smart snapping to prevent overlaps
+      const snappedStartTime = snapToValidPosition(
+        desiredStartTime,
+        mediaItem.duration,
+        trackId,
+        clips
+      );
+
+      debugLog('DRAG_DROP', 'Creating clip:', {
+        desired: desiredStartTime.toFixed(2),
+        snapped: snappedStartTime.toFixed(2),
+        adjusted: snappedStartTime !== desiredStartTime,
+        trackId,
+        dropX,
+        dropY,
+        zoom
+      });
 
       // Create new clip from media item
       const newClip: TimelineClip = {
         id: `clip-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
         mediaId: mediaItem.id,
         trackId: trackId,
-        startTime: startTime,
+        startTime: snappedStartTime,
         duration: mediaItem.duration,
         trimStart: 0,
         trimEnd: 0,
@@ -179,7 +213,7 @@ function App() {
 
       addClip(newClip);
       setActiveMedia(null);
-      console.log('Clip created:', newClip);
+      debugLog('DRAG_DROP', 'Clip created:', newClip);
     } else {
       setActiveClip(null);
       setActiveMedia(null);
@@ -270,11 +304,7 @@ function App() {
       key: 'b',
       description: 'Split clip at playhead',
       handler: () => {
-        const clipsAtPlayhead = clips.filter(
-          (c) =>
-            c.startTime <= playhead &&
-            c.startTime + c.duration - c.trimStart - c.trimEnd >= playhead
-        );
+        const clipsAtPlayhead = clips.filter((c) => clipContainsTime(c, playhead));
         if (clipsAtPlayhead.length > 0) {
           splitClip(clipsAtPlayhead[0].id, playhead);
         }
@@ -285,11 +315,7 @@ function App() {
       description: 'Delete selected clip',
       handler: () => {
         // For demo: delete clip at playhead
-        const clipsAtPlayhead = clips.filter(
-          (c) =>
-            c.startTime <= playhead &&
-            c.startTime + c.duration - c.trimStart - c.trimEnd >= playhead
-        );
+        const clipsAtPlayhead = clips.filter((c) => clipContainsTime(c, playhead));
         if (clipsAtPlayhead.length > 0) {
           removeClip(clipsAtPlayhead[0].id);
         }

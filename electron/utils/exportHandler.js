@@ -1,12 +1,21 @@
-const { ipcMain } = require('electron');
+const { ipcMain, app } = require('electron');
 const ffmpeg = require('fluent-ffmpeg');
-const ffmpegPath = require('@ffmpeg-installer/ffmpeg').path;
-const ffprobePath = require('@ffprobe-installer/ffprobe').path;
+let ffmpegPath = require('@ffmpeg-installer/ffmpeg').path;
+let ffprobePath = require('@ffprobe-installer/ffprobe').path;
 const {
   generateFFmpegCommand,
   detectHardwareAcceleration,
   getHardwareCodec,
 } = require('./ffmpegCommandGenerator');
+
+// Fix paths for packaged app (asar archive)
+if (app.isPackaged) {
+  ffmpegPath = ffmpegPath.replace(/app\.asar([^.]|$)/, 'app.asar.unpacked$1');
+  ffprobePath = ffprobePath.replace(/app\.asar([^.]|$)/, 'app.asar.unpacked$1');
+}
+
+console.log('ExportHandler FFmpeg path:', ffmpegPath);
+console.log('ExportHandler FFprobe path:', ffprobePath);
 
 // Set FFmpeg and FFprobe paths
 ffmpeg.setFfmpegPath(ffmpegPath);

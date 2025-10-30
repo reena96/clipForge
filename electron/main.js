@@ -28,7 +28,30 @@ function createWindow() {
       contextIsolation: true,
       preload: path.join(__dirname, 'preload.js'),
       webSecurity: false, // Allow loading local media files
+      enablePreferredSizeMode: true,
     },
+  });
+
+  // Enable media access for screen recording
+  mainWindow.webContents.session.setPermissionRequestHandler((webContents, permission, callback) => {
+    if (permission === 'media' || permission === 'mediaKeySystem') {
+      callback(true);
+    } else {
+      callback(false);
+    }
+  });
+
+  // Handle screen capture requests
+  mainWindow.webContents.session.setDisplayMediaRequestHandler((request, callback) => {
+    const { desktopCapturer } = require('electron');
+    desktopCapturer.getSources({ types: ['screen', 'window'] }).then((sources) => {
+      // Grant access to the first screen source
+      if (sources.length > 0) {
+        callback({ video: sources[0], audio: 'loopback' });
+      } else {
+        callback({});
+      }
+    });
   });
 
   // Load Vite dev server in development, built files in production
@@ -37,6 +60,8 @@ function createWindow() {
     mainWindow.webContents.openDevTools();
   } else {
     mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+    // Open dev tools in production for debugging
+    mainWindow.webContents.openDevTools();
   }
 }
 

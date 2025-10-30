@@ -1,16 +1,38 @@
-const { ipcMain, dialog, shell } = require('electron');
+const { ipcMain, dialog, shell, app } = require('electron');
 const fs = require('fs').promises;
 const path = require('path');
 const os = require('os');
-const ffmpeg = require('fluent-ffmpeg');
-const ffmpegPath = require('@ffmpeg-installer/ffmpeg').path;
-const ffprobePath = require('@ffprobe-installer/ffprobe').path;
+const { execFile } = require('child_process');
+const { promisify } = require('util');
+const execFileAsync = promisify(execFile);
 
-// Set FFmpeg and FFprobe paths
-ffmpeg.setFfmpegPath(ffmpegPath);
-ffmpeg.setFfprobePath(ffprobePath);
+// Get FFmpeg paths - handle both dev and production
+let ffmpegPath = require('@ffmpeg-installer/ffmpeg').path;
+let ffprobePath = require('@ffprobe-installer/ffprobe').path;
+
+// Debug: show original paths
+console.log('Original FFmpeg path:', ffmpegPath);
+console.log('Original FFprobe path:', ffprobePath);
+
+// Fix paths for packaged app (asar archive)
+if (app.isPackaged) {
+  // Replace .asar with .asar.unpacked for executable binaries
+  ffmpegPath = ffmpegPath.replace(/app\.asar([^.]|$)/, 'app.asar.unpacked$1');
+  ffprobePath = ffprobePath.replace(/app\.asar([^.]|$)/, 'app.asar.unpacked$1');
+}
+
+// Debug logging
+console.log('Final FFmpeg path:', ffmpegPath);
+console.log('Final FFprobe path:', ffprobePath);
+console.log('App path:', app.getAppPath());
+console.log('Is packaged:', app.isPackaged);
+
+// DON'T set paths globally - it triggers fluent-ffmpeg to verify by spawning
+// We'll set paths per-command instead
 
 function setupIpcHandlers() {
+  console.log('=== Setting up IPC handlers ===');
+
   // Save project
   ipcMain.handle('save-project', async (event, { path: projectPath, data }) => {
     try {
@@ -44,7 +66,21 @@ function setupIpcHandlers() {
     return result.filePaths[0];
   });
 
-  // Save file dialog
+  // Open media dialog (for importing media files)
+  ipcMain.handle('open-media-dialog', async () => {
+    const result = await dialog.showOpenDialog({
+      properties: ['openFile', 'multiSelections'],
+      filters: [
+        { name: 'Media Files', extensions: ['mp4', 'webm', 'mov', 'avi', 'mkv', 'mp3', 'wav', 'ogg'] },
+        { name: 'All Files', extensions: ['*'] },
+      ],
+    });
+
+    if (result.canceled) return null;
+    return result.filePaths;
+  });
+
+  // Save file dialog (for project files)
   ipcMain.handle('save-file-dialog', async () => {
     const result = await dialog.showSaveDialog({
       filters: [
@@ -53,6 +89,36 @@ function setupIpcHandlers() {
     });
 
     if (result.canceled) return null;
+    return result.filePath;
+  });
+
+  // Save export dialog (for video exports)
+  console.log('Registering save-export-dialog handler...');
+  ipcMain.handle('save-export-dialog', async (event, defaultFormat = 'mp4') => {
+    console.log('save-export-dialog called with format:', defaultFormat);
+
+    const filters = [
+      { name: 'MP4 Video', extensions: ['mp4'] },
+      { name: 'WebM Video', extensions: ['webm'] },
+      { name: 'MOV Video', extensions: ['mov'] },
+      { name: 'All Files', extensions: ['*'] },
+    ];
+
+    console.log('Opening save dialog...');
+    const result = await dialog.showSaveDialog({
+      defaultPath: `ClipForge-Export-${Date.now()}.${defaultFormat}`,
+      filters: filters,
+      properties: ['createDirectory', 'showOverwriteConfirmation'],
+    });
+
+    console.log('Dialog result:', result);
+
+    if (result.canceled) {
+      console.log('Dialog was canceled');
+      return null;
+    }
+
+    console.log('Returning path:', result.filePath);
     return result.filePath;
   });
 
@@ -87,35 +153,49 @@ function setupIpcHandlers() {
 
   // Extract metadata from media file using FFmpeg
   ipcMain.handle('extract-metadata', async (event, filePath) => {
-    return new Promise((resolve, reject) => {
-      ffmpeg.ffprobe(filePath, (err, metadata) => {
-        if (err) {
-          console.error('FFprobe error:', err);
-          return reject(err);
-        }
+    console.log('extract-metadata called with:', filePath);
+    console.log('Using ffprobe path:', ffprobePath);
 
-        const videoStream = metadata.streams.find((s) => s.codec_type === 'video');
-        const audioStream = metadata.streams.find((s) => s.codec_type === 'audio');
+    try {
+      // Use execFile directly instead of fluent-ffmpeg to avoid path resolution issues
+      const { stdout } = await execFileAsync(ffprobePath, [
+        '-v', 'quiet',
+        '-print_format', 'json',
+        '-show_format',
+        '-show_streams',
+        filePath
+      ]);
 
-        // Calculate FPS from r_frame_rate (e.g., "30000/1001" or "30/1")
-        let fps = 0;
-        if (videoStream && videoStream.r_frame_rate) {
-          const [num, den] = videoStream.r_frame_rate.split('/').map(Number);
-          fps = den ? num / den : num;
-        }
+      const metadata = JSON.parse(stdout);
+      const videoStream = metadata.streams.find((s) => s.codec_type === 'video');
+      const audioStream = metadata.streams.find((s) => s.codec_type === 'audio');
 
-        resolve({
-          duration: parseFloat(metadata.format.duration) || 0,
-          width: videoStream?.width || 0,
-          height: videoStream?.height || 0,
-          fps: fps || 0,
-          codec_name: videoStream?.codec_name || audioStream?.codec_name || 'unknown',
-          bit_rate: parseInt(metadata.format.bit_rate) || 0,
-          size: parseInt(metadata.format.size) || 0,
-          hasVideo: !!videoStream,
-        });
+      // Calculate FPS from r_frame_rate (e.g., "30000/1001" or "30/1")
+      let fps = 0;
+      if (videoStream && videoStream.r_frame_rate) {
+        const [num, den] = videoStream.r_frame_rate.split('/').map(Number);
+        fps = den ? num / den : num;
+      }
+
+      return {
+        duration: parseFloat(metadata.format.duration) || 0,
+        width: videoStream?.width || 0,
+        height: videoStream?.height || 0,
+        fps: fps || 0,
+        codec_name: videoStream?.codec_name || audioStream?.codec_name || 'unknown',
+        bit_rate: parseInt(metadata.format.bit_rate) || 0,
+        size: parseInt(metadata.format.size) || 0,
+        hasVideo: !!videoStream,
+      };
+    } catch (err) {
+      console.error('FFprobe error:', err);
+      console.error('FFprobe error details:', {
+        message: err.message,
+        code: err.code,
+        stderr: err.stderr
       });
-    });
+      throw err;
+    }
   });
 
   // Generate thumbnail from video file
@@ -123,51 +203,30 @@ function setupIpcHandlers() {
     const thumbnailFilename = `thumb-${Date.now()}-${Math.random().toString(36).substr(2, 9)}.jpg`;
     const thumbnailPath = path.join(os.tmpdir(), thumbnailFilename);
 
-    return new Promise((resolve, reject) => {
-      ffmpeg(filePath)
-        .screenshots({
-          count: 1,
-          folder: path.dirname(thumbnailPath),
-          filename: path.basename(thumbnailPath),
-          timemarks: ['1'], // Capture at 1 second
-          size: '320x180', // 16:9 aspect ratio thumbnail
-        })
-        .on('end', async () => {
-          try {
-            // Read the thumbnail and convert to base64 data URL
-            const thumbnailBuffer = await fs.readFile(thumbnailPath);
-            const base64 = thumbnailBuffer.toString('base64');
-            const dataUrl = `data:image/jpeg;base64,${base64}`;
+    try {
+      // Use execFile directly to avoid fluent-ffmpeg path issues
+      await execFileAsync(ffmpegPath, [
+        '-ss', '1',           // Seek to 1 second
+        '-i', filePath,       // Input file
+        '-vframes', '1',      // Capture 1 frame
+        '-vf', 'scale=320:180', // Resize to 320x180
+        '-y',                 // Overwrite output file
+        thumbnailPath
+      ]);
 
-            // Clean up temp file
-            await fs.unlink(thumbnailPath).catch(() => {});
+      // Read the thumbnail and convert to base64 data URL
+      const thumbnailBuffer = await fs.readFile(thumbnailPath);
+      const base64 = thumbnailBuffer.toString('base64');
+      const dataUrl = `data:image/jpeg;base64,${base64}`;
 
-            resolve(dataUrl);
-          } catch (err) {
-            console.error('Failed to read thumbnail:', err);
-            reject(err);
-          }
-        })
-        .on('error', (err) => {
-          console.error('Thumbnail generation error:', err);
-          reject(err);
-        });
-    });
-  });
+      // Clean up temp file
+      await fs.unlink(thumbnailPath).catch(() => {});
 
-  // Open file dialog for media import
-  ipcMain.handle('open-media-dialog', async () => {
-    const result = await dialog.showOpenDialog({
-      properties: ['openFile', 'multiSelections'],
-      filters: [
-        { name: 'Videos', extensions: ['mp4', 'webm', 'mov', 'avi', 'mkv', 'flv'] },
-        { name: 'Audio', extensions: ['mp3', 'wav', 'aac', 'm4a', 'ogg'] },
-        { name: 'All Files', extensions: ['*'] },
-      ],
-    });
-
-    if (result.canceled) return null;
-    return result.filePaths;
+      return dataUrl;
+    } catch (err) {
+      console.error('Thumbnail generation error:', err);
+      throw err;
+    }
   });
 }
 

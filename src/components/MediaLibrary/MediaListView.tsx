@@ -54,7 +54,20 @@ function MediaRow({ item }: MediaRowProps) {
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     removeMedia(item.id);
+  };
+
+  // Filter out drag events when clicking delete button
+  const dragListeners = {
+    ...listeners,
+    onPointerDown: (e: React.PointerEvent) => {
+      // Don't start drag if clicking delete button
+      if ((e.target as HTMLElement).closest(`.${styles.deleteBtn}`)) {
+        return;
+      }
+      listeners?.onPointerDown?.(e);
+    },
   };
 
   return (
@@ -64,7 +77,7 @@ function MediaRow({ item }: MediaRowProps) {
         isDragging ? styles.dragging : ''
       }`}
       onClick={handleClick}
-      {...listeners}
+      {...dragListeners}
       {...attributes}
     >
       <td className={styles.nameCell}>
