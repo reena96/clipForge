@@ -89,13 +89,49 @@ See [src/README.md](./src/README.md) for source code details.
 ## Key Features
 
 ### Phase 1: MVP (Current)
-- Screen recording (screen, webcam, or both)
-- Media library with import and drag-and-drop
-- Timeline editing with multi-track support
-- Clip trimming and organization
-- Video export with FFmpeg
+
+#### Core Editing
+- **Multi-track Timeline**: Drag clips to reposition, move between main and overlay tracks
+- **Clip Trimming**: Trim clips from left or right edges with iMovie-style handles
+- **Context Menu**: Right-click clips for cut, copy, paste, delete, and split operations
+- **Undo/Redo**: Full history support for all timeline operations (⌘Z / ⌘⇧Z)
+- **Keyboard Shortcuts**: Comprehensive shortcuts for all operations with visual legend (Help menu)
+
+#### Recording
+- **Screen Recording**: Capture screen, webcam, or picture-in-picture mode
+- **Audio Options**: Choose from microphone, system audio, both, or none
+- **Permission Handling**: Helpful dialogs guide users through macOS permission requirements
+- **Save Dialog**: Choose where to save recordings after completion
+
+#### Media Library
+- **Import Media**: Browse for video/audio files or drag-and-drop directly into library
+- **Visual Feedback**: Drag-over states with animations when dropping files
+- **Thumbnails**: Automatic thumbnail generation for imported videos
+- **Metadata Display**: View duration, resolution, and file size for all media
+
+#### Project Management
+- **Welcome Screen**: Create new projects with custom dimensions and frame rates
+- **Project Persistence**: Auto-save timeline state and media library
+- **Project Settings**: Configure video dimensions (1920x1080, 1280x720, etc.) and frame rate
+
+#### User Interface
+- **Application Menu**: Native-style menu bar with File, Edit, View, and Help menus
+- **Resizable Panels**: Adjustable video preview and timeline heights
+- **Show/Hide Panels**: Toggle Media Library visibility (⌘1)
+- **Keyboard Shortcuts Dialog**: Grid layout with proper macOS symbols (⌘, ⇧, ⌥, ←, →, ⌫)
+
+#### Export
+- **Multiple Formats**: Export to MP4, MOV, or WebM
+- **Platform Presets**: Optimized presets for Twitter, YouTube, LinkedIn, etc.
+- **Progress Tracking**: Real-time export progress with preview
+- **FFmpeg Integration**: Professional-quality encoding with fluent-ffmpeg
+
+#### Developer Features
+- **Debug Logging**: Feature-flag-based debug system (disabled by default in production)
+- **DevTools Control**: Access via View menu (⌘⌥I) instead of auto-opening
 
 ### Planned Features
+- Video thumbnail previews in timeline clips (filmstrip style)
 - Audio controls (volume, fade, waveform)
 - Effects and transitions
 - AI features (transcription, silence removal)
@@ -149,4 +185,4 @@ ISC
 
 **Version:** 0.1.0 (MVP)
 **Status:** Active Development
-**Last Updated:** October 28, 2025 (Updated: Build output locations added)
+**Last Updated:** October 30, 2025 (Updated: Added UI improvements, project management, and enhanced features)

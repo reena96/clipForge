@@ -16,13 +16,15 @@ src/
 │
 ├── components/                # React UI components
 │   ├── UI/                   # Reusable UI components (Button, Modal, etc.)
-│   ├── Recording/            # Screen/webcam recording UI
+│   ├── Navigation/           # Application menu bar (File, Edit, View, Help)
+│   ├── Project/              # Project management (Welcome, New Project dialog)
+│   ├── Recording/            # Screen/webcam recording UI & permission dialogs
 │   ├── Playback/             # Video playback controls
-│   ├── MediaLibrary/         # Media library & import
-│   ├── Timeline/             # Timeline editor
+│   ├── MediaLibrary/         # Media library with import & drag-drop
+│   ├── Timeline/             # Timeline editor with clips, tracks, context menu
 │   ├── Export/               # Export dialog & progress
 │   ├── ResizableDivider/     # Resizable pane divider
-│   └── ShortcutLegend/       # Keyboard shortcuts help
+│   └── ShortcutLegend/       # Keyboard shortcuts help dialog
 │
 ├── store/                     # Zustand state stores
 │   ├── exportStore.ts        # Export state & settings
@@ -40,7 +42,9 @@ src/
 │   └── (type files)
 │
 ├── utils/                     # Utility functions
-│   └── (utility files)
+│   ├── debug.ts              # Debug logging system with feature flags
+│   ├── timelineUtils.ts      # Timeline calculations & helpers
+│   └── (other utility files)
 │
 ├── constants/                 # Application constants
 │   └── (constant files)
@@ -247,4 +251,4 @@ Vite compiles `src/` to `dist/` for production:
 
 ---
 
-**Last Updated:** October 28, 2025
+**Last Updated:** October 30, 2025 (Updated: Added Navigation, Project, and enhanced Recording components)
