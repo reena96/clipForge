@@ -28,6 +28,7 @@ export const DEBUG_FLAGS = {
   EXPORT: false,         // Export logs
   DRAG_DROP: false,      // Drag and drop logs
   CLIP_SELECT: false,    // Clip selection logs
+  CLIP: false,           // Clip rendering and validation logs
   APP: false,            // App-level logs
 };
 
