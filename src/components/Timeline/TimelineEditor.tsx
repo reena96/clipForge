@@ -1,7 +1,7 @@
 import { useDroppable } from '@dnd-kit/core';
 import { TimelineCanvas } from './TimelineCanvas';
 import { DraggableClip } from './DraggableClip';
-import { useTimelineStore } from '@/store/timelineStore';
+import { useTimelineStore, TimelineClip } from '@/store/timelineStore';
 import styles from './TimelineEditor.module.css';
 
 /**
@@ -35,7 +35,11 @@ function DroppableTimelineArea({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function TimelineEditor() {
+interface TimelineEditorProps {
+  onClipContextMenu?: (clip: TimelineClip, e: React.MouseEvent) => void;
+}
+
+export function TimelineEditor({ onClipContextMenu }: TimelineEditorProps) {
   const { clips, zoom } = useTimelineStore((state) => state.history.present);
 
   return (
@@ -56,7 +60,12 @@ export function TimelineEditor() {
           {/* Draggable Clips Overlay */}
           <div className={styles.clipsOverlay}>
             {clips.map((clip) => (
-              <DraggableClip key={clip.id} clip={clip} zoom={zoom} />
+              <DraggableClip
+                key={clip.id}
+                clip={clip}
+                zoom={zoom}
+                onContextMenu={onClipContextMenu}
+              />
             ))}
           </div>
         </DroppableTimelineArea>

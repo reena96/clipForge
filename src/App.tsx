@@ -21,6 +21,7 @@ import { ExportDialog } from './components/Export/ExportDialog';
 import { ExportProgress } from './components/Export/ExportProgress';
 import { MediaLibrary } from './components/MediaLibrary/MediaLibrary';
 import { DraggableClip } from './components/Timeline/DraggableClip';
+import { ClipContextMenu } from './components/Timeline/ClipContextMenu';
 
 const FPS = 30;
 const FRAME_DURATION = 1 / FPS; // ~0.033 seconds
@@ -51,6 +52,16 @@ function App() {
 
   // Track export dialog visibility
   const [showExportDialog, setShowExportDialog] = useState(false);
+
+  // Track clipboard for cut/copy/paste
+  const [clipboardClip, setClipboardClip] = useState<TimelineClip | null>(null);
+  const [clipboardAction, setClipboardAction] = useState<'cut' | 'copy' | null>(null);
+
+  // Track context menu state
+  const [contextMenu, setContextMenu] = useState<{
+    clip: TimelineClip;
+    position: { x: number; y: number };
+  } | null>(null);
 
   // Initialize auto-save system
   useAutoSave(() => {
@@ -225,6 +236,63 @@ function App() {
     setActiveMedia(null);
   };
 
+  // Context menu handlers
+  const handleClipContextMenu = (clip: TimelineClip, e: React.MouseEvent) => {
+    e.preventDefault();
+    setContextMenu({
+      clip,
+      position: { x: e.clientX, y: e.clientY },
+    });
+  };
+
+  const handleClipPlay = (clip: TimelineClip) => {
+    // Move playhead to clip start and play
+    setPlayhead(clip.startTime);
+    togglePlayPause();
+  };
+
+  const handleClipCut = (clip: TimelineClip) => {
+    setClipboardClip(clip);
+    setClipboardAction('cut');
+  };
+
+  const handleClipCopy = (clip: TimelineClip) => {
+    setClipboardClip(clip);
+    setClipboardAction('copy');
+  };
+
+  const handleClipPaste = () => {
+    if (!clipboardClip) return;
+
+    // Create a new clip at the playhead position
+    const newClip: TimelineClip = {
+      ...clipboardClip,
+      id: `clip-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      startTime: playhead,
+    };
+
+    addClip(newClip);
+
+    // If it was a cut operation, remove the original clip
+    if (clipboardAction === 'cut') {
+      removeClip(clipboardClip.id);
+      setClipboardClip(null);
+      setClipboardAction(null);
+    }
+  };
+
+  const handleClipDelete = (clip: TimelineClip) => {
+    removeClip(clip.id);
+  };
+
+  const handleClipSplit = (clip: TimelineClip) => {
+    // Move playhead to clip if not already there
+    if (!clipContainsTime(clip, playhead)) {
+      setPlayhead(clip.startTime + (getClipEffectiveDuration(clip) / 2));
+    }
+    splitClip(clip.id, playhead);
+  };
+
   // Keyboard shortcuts
   const shortcuts: Shortcut[] = [
     // Undo/Redo
@@ -300,6 +368,38 @@ function App() {
     },
 
     // Clip operations
+    {
+      key: 'x',
+      ctrl: true,
+      description: 'Cut clip',
+      handler: () => {
+        const clipsAtPlayhead = clips.filter((c) => clipContainsTime(c, playhead));
+        if (clipsAtPlayhead.length > 0) {
+          handleClipCut(clipsAtPlayhead[0]);
+        }
+      },
+    },
+    {
+      key: 'c',
+      ctrl: true,
+      description: 'Copy clip',
+      handler: () => {
+        const clipsAtPlayhead = clips.filter((c) => clipContainsTime(c, playhead));
+        if (clipsAtPlayhead.length > 0) {
+          handleClipCopy(clipsAtPlayhead[0]);
+        }
+      },
+    },
+    {
+      key: 'v',
+      ctrl: true,
+      description: 'Paste clip',
+      handler: () => {
+        if (clipboardClip) {
+          handleClipPaste();
+        }
+      },
+    },
     {
       key: 'b',
       description: 'Split clip at playhead',
@@ -423,7 +523,7 @@ function App() {
 
                 <TimelineMinimap />
 
-                <TimelineEditor />
+                <TimelineEditor onClipContextMenu={handleClipContextMenu} />
               </div>
             </div>
           </div>
@@ -433,6 +533,7 @@ function App() {
               <strong>Keyboard Shortcuts:</strong> Space (Play/Pause) | Shift+&lt;/&gt; (Speed) |
               Cmd/Ctrl+Z (Undo) | Cmd/Ctrl+Shift+Z (Redo) | ←/→ (Frame step) |
               Shift+←/→ (1s jump) | +/- (Zoom) | B (Split) | Delete (Remove) |
+              Cmd/Ctrl+X (Cut) | Cmd/Ctrl+C (Copy) | Cmd/Ctrl+V (Paste) |
               Cmd/Ctrl+E (Export) | Cmd/Ctrl+1 (Grid) | Cmd/Ctrl+2 (List)
             </p>
           </div>
@@ -445,6 +546,22 @@ function App() {
 
         {/* Export Progress Overlay */}
         <ExportProgress />
+
+        {/* Clip Context Menu */}
+        {contextMenu && (
+          <ClipContextMenu
+            clip={contextMenu.clip}
+            position={contextMenu.position}
+            onClose={() => setContextMenu(null)}
+            onPlay={handleClipPlay}
+            onCut={handleClipCut}
+            onCopy={handleClipCopy}
+            onPaste={handleClipPaste}
+            onDelete={handleClipDelete}
+            onSplit={handleClipSplit}
+            canPaste={clipboardClip !== null}
+          />
+        )}
       </div>
 
       {/* Drag Ghost Preview */}
