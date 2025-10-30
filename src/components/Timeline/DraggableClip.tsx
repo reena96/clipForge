@@ -1,6 +1,7 @@
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { TimelineClip, useTimelineStore } from '@/store/timelineStore';
+import { useMediaLibraryStore } from '@/store/mediaLibraryStore';
 import { SPACING } from '@/constants/theme';
 import { debugLog } from '@/utils/debug';
 import styles from './DraggableClip.module.css';
@@ -44,6 +45,11 @@ export function DraggableClip({ clip, zoom, isOverlay = false, onContextMenu }: 
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const trimClip = useTimelineStore((state) => state.trimClip);
   const moveClip = useTimelineStore((state) => state.moveClip);
+
+  // Get media item name for display
+  const getItemById = useMediaLibraryStore((state) => state.getItemById);
+  const mediaItem = getItemById(clip.mediaId);
+  const displayName = mediaItem?.name || 'Unknown';
 
   // Clear hover timeout on unmount
   useEffect(() => {
@@ -239,7 +245,7 @@ export function DraggableClip({ clip, zoom, isOverlay = false, onContextMenu }: 
       {/* Clip content */}
       <div className={styles.clipContent}>
         <span className={styles.clipLabel}>
-          {clip.mediaId.substring(0, 20)}
+          {displayName}
         </span>
         <span className={styles.clipDuration}>
           {formatDuration(effectiveDuration)}
