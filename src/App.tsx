@@ -577,6 +577,12 @@ function App() {
             const clipsAtPlayhead = clips.filter((c) => clipContainsTime(c, playhead));
             if (clipsAtPlayhead.length > 0) removeClip(clipsAtPlayhead[0].id);
           }}
+          onClearTimeline={() => {
+            if (confirm('Are you sure you want to clear all clips from the timeline? This cannot be undone.')) {
+              const { removeAllClips } = useTimelineStore.getState();
+              removeAllClips();
+            }
+          }}
           onShowShortcuts={() => setShowShortcutsDialog(true)}
           onToggleMediaLibrary={() => setShowMediaLibrary(!showMediaLibrary)}
           canUndo={canUndo}

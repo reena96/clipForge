@@ -51,6 +51,7 @@ interface TimelineStore {
   // Clip Operations
   addClip: (clip: TimelineClip) => void;
   removeClip: (clipId: string) => void;
+  removeAllClips: () => void;
   moveClip: (clipId: string, newStartTime: number, newTrackId?: 'main' | 'overlay') => void;
   trimClip: (clipId: string, trimStart: number, trimEnd: number) => void;
   splitClip: (clipId: string, splitTime: number) => void;
@@ -139,6 +140,14 @@ export const useTimelineStore = create<TimelineStore>((set, get) => ({
     get()._updateWithHistory((state) => ({
       ...state,
       clips: state.clips.filter((c) => c.id !== clipId),
+    }));
+  },
+
+  removeAllClips: () => {
+    get()._updateWithHistory((state) => ({
+      ...state,
+      clips: [],
+      duration: 0,
     }));
   },
 
