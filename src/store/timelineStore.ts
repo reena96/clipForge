@@ -121,6 +121,16 @@ export const useTimelineStore = create<TimelineStore>((set, get) => ({
   // Clip Operations
 
   addClip: (clip) => {
+    // Validate clip duration before adding
+    if (!clip.duration || clip.duration <= 0) {
+      console.error('Cannot add clip with invalid duration:', {
+        clipId: clip.id,
+        mediaId: clip.mediaId,
+        duration: clip.duration
+      });
+      throw new Error(`Cannot add clip with invalid duration: ${clip.duration}`);
+    }
+
     get()._updateWithHistory((state) => {
       const newClips = [...state.clips, clip];
       const newDuration = Math.max(

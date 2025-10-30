@@ -89,6 +89,11 @@ export const useMediaLibraryStore = create<MediaLibraryStore>((set, get) => ({
         const metadata = await window.electron.invoke('extract-metadata', filePath);
         console.log('Metadata extracted:', metadata);
 
+        // Validate duration
+        if (!metadata.duration || metadata.duration <= 0) {
+          throw new Error(`Invalid duration (${metadata.duration}) extracted from file. The file may be corrupted or unsupported.`);
+        }
+
         // Generate thumbnail
         console.log('Generating thumbnail for:', filePath);
         const thumbnail = await window.electron.invoke('generate-thumbnail', filePath);

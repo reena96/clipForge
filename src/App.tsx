@@ -228,7 +228,13 @@ function App() {
         clips
       );
 
-      debugLog('DRAG_DROP', 'Creating clip:', {
+      debugLog('DRAG_DROP', 'Creating clip from media:', {
+        mediaItem: {
+          id: mediaItem.id,
+          name: mediaItem.name,
+          duration: mediaItem.duration,
+          path: mediaItem.path
+        },
         desired: desiredStartTime.toFixed(2),
         snapped: snappedStartTime.toFixed(2),
         adjusted: snappedStartTime !== desiredStartTime,
@@ -237,6 +243,18 @@ function App() {
         dropY,
         zoom
       });
+
+      // Validate media duration before creating clip
+      if (!mediaItem.duration || mediaItem.duration <= 0) {
+        console.error('Cannot create clip: media item has invalid duration', {
+          mediaId: mediaItem.id,
+          name: mediaItem.name,
+          duration: mediaItem.duration
+        });
+        alert(`Cannot add "${mediaItem.name}" to timeline: invalid duration (${mediaItem.duration}s). The file may be corrupted.`);
+        setActiveMedia(null);
+        return;
+      }
 
       // Create new clip from media item
       const newClip: TimelineClip = {
@@ -249,9 +267,14 @@ function App() {
         trimEnd: 0,
       };
 
-      addClip(newClip);
+      try {
+        addClip(newClip);
+        debugLog('DRAG_DROP', 'Clip created successfully:', newClip);
+      } catch (error) {
+        console.error('Failed to add clip to timeline:', error);
+        alert(`Failed to add clip to timeline: ${error instanceof Error ? error.message : String(error)}`);
+      }
       setActiveMedia(null);
-      debugLog('DRAG_DROP', 'Clip created:', newClip);
     } else {
       setActiveClip(null);
       setActiveMedia(null);
