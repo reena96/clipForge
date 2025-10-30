@@ -5,6 +5,7 @@ import { useKeyboardShortcuts, Shortcut } from './hooks/useKeyboardShortcuts';
 import { useTimelineStore, TimelineClip } from './store/timelineStore';
 import { usePlaybackStore, SPEED_OPTIONS } from './store/playbackStore';
 import { useMediaLibraryStore, MediaItem } from './store/mediaLibraryStore';
+import { useProjectStore } from './store/projectStore';
 import { useAutoSave } from './hooks/useAutoSave';
 import { initializeExportListeners } from './store/exportStore';
 import { debugLog } from './utils/debug';
@@ -22,6 +23,10 @@ import { ExportProgress } from './components/Export/ExportProgress';
 import { MediaLibrary } from './components/MediaLibrary/MediaLibrary';
 import { DraggableClip } from './components/Timeline/DraggableClip';
 import { ClipContextMenu } from './components/Timeline/ClipContextMenu';
+import { WelcomeScreen } from './components/Project/WelcomeScreen';
+import { NewProjectDialog } from './components/Project/NewProjectDialog';
+import { AppNavigation } from './components/Navigation/AppNavigation';
+import { ShortcutLegend } from './components/ShortcutLegend/ShortcutLegend';
 
 const FPS = 30;
 const FRAME_DURATION = 1 / FPS; // ~0.033 seconds
@@ -39,6 +44,7 @@ function App() {
   const { playhead, zoom, clips } = useTimelineStore((state) => state.history.present);
   const { togglePlayPause, playbackSpeed, setSpeed } = usePlaybackStore();
   const { setViewMode } = useMediaLibraryStore();
+  const { currentProject, saveProject } = useProjectStore();
 
   // Track video height for resizable layout
   const [videoHeight, setVideoHeight] = useState(calculateInitialHeight());
@@ -53,6 +59,15 @@ function App() {
   // Track export dialog visibility
   const [showExportDialog, setShowExportDialog] = useState(false);
 
+  // Track new project dialog visibility
+  const [showNewProjectDialog, setShowNewProjectDialog] = useState(false);
+
+  // Track keyboard shortcuts dialog visibility
+  const [showShortcutsDialog, setShowShortcutsDialog] = useState(false);
+
+  // Track panel visibility
+  const [showMediaLibrary, setShowMediaLibrary] = useState(true);
+
   // Track clipboard for cut/copy/paste
   const [clipboardClip, setClipboardClip] = useState<TimelineClip | null>(null);
   const [clipboardAction, setClipboardAction] = useState<'cut' | 'copy' | null>(null);
@@ -66,9 +81,21 @@ function App() {
   // Initialize auto-save system
   useAutoSave(() => {
     // Get all state that needs to be saved
+    const timelineState = useTimelineStore.getState().history.present;
+    const mediaLibraryState = useMediaLibraryStore.getState().items;
+
+    // Save to project if one is open
+    if (currentProject) {
+      const projectData = JSON.stringify({
+        timeline: timelineState,
+        mediaLibrary: mediaLibraryState,
+      });
+      saveProject(projectData);
+    }
+
     return {
-      timeline: useTimelineStore.getState().history.present,
-      mediaLibrary: useMediaLibraryStore.getState().items,
+      timeline: timelineState,
+      mediaLibrary: mediaLibraryState,
     };
   });
 
@@ -236,6 +263,27 @@ function App() {
     setActiveMedia(null);
   };
 
+  // Project handlers
+  const handleCreateProject = (name: string, width: number, height: number, frameRate: number) => {
+    const { createProject } = useProjectStore.getState();
+    createProject(name, width, height, frameRate);
+  };
+
+  const handleSaveProject = () => {
+    if (!currentProject) return;
+
+    const timelineState = useTimelineStore.getState().history.present;
+    const mediaLibraryState = useMediaLibraryStore.getState().items;
+
+    const projectData = JSON.stringify({
+      timeline: timelineState,
+      mediaLibrary: mediaLibraryState,
+    });
+
+    saveProject(projectData);
+    debugLog('Project saved manually');
+  };
+
   // Context menu handlers
   const handleClipContextMenu = (clip: TimelineClip, e: React.MouseEvent) => {
     e.preventDefault();
@@ -316,6 +364,16 @@ function App() {
         if (canRedo()) {
           redo();
         }
+      },
+    },
+
+    // Project operations
+    {
+      key: 's',
+      ctrl: true,
+      description: 'Save project',
+      handler: () => {
+        handleSaveProject();
       },
     },
 
@@ -484,6 +542,11 @@ function App() {
 
   useKeyboardShortcuts(shortcuts);
 
+  // Show welcome screen if no project is open
+  if (!currentProject) {
+    return <WelcomeScreen />;
+  }
+
   return (
     <DndContext
       onDragStart={handleDragStart}
@@ -491,16 +554,42 @@ function App() {
       onDragCancel={handleDragCancel}
     >
       <div className={styles.app}>
-        <header className={styles.header}>
-          <h1>ClipForge</h1>
-          <p>Video Editor with Playback</p>
-        </header>
+        <AppNavigation
+          onNewProject={() => setShowNewProjectDialog(true)}
+          onSave={handleSaveProject}
+          onExport={() => setShowExportDialog(true)}
+          onUndo={undo}
+          onRedo={redo}
+          onCut={() => {
+            const clipsAtPlayhead = clips.filter((c) => clipContainsTime(c, playhead));
+            if (clipsAtPlayhead.length > 0) handleClipCut(clipsAtPlayhead[0]);
+          }}
+          onCopy={() => {
+            const clipsAtPlayhead = clips.filter((c) => clipContainsTime(c, playhead));
+            if (clipsAtPlayhead.length > 0) handleClipCopy(clipsAtPlayhead[0]);
+          }}
+          onPaste={handleClipPaste}
+          onSplitClip={() => {
+            const clipsAtPlayhead = clips.filter((c) => clipContainsTime(c, playhead));
+            if (clipsAtPlayhead.length > 0) splitClip(clipsAtPlayhead[0].id, playhead);
+          }}
+          onDeleteClip={() => {
+            const clipsAtPlayhead = clips.filter((c) => clipContainsTime(c, playhead));
+            if (clipsAtPlayhead.length > 0) removeClip(clipsAtPlayhead[0].id);
+          }}
+          onShowShortcuts={() => setShowShortcutsDialog(true)}
+          onToggleMediaLibrary={() => setShowMediaLibrary(!showMediaLibrary)}
+          canUndo={canUndo}
+          canRedo={canRedo}
+        />
 
         <main className={styles.main}>
           <div className={styles.contentRow}>
-            <div className={styles.mediaLibrarySection}>
-              <MediaLibrary />
-            </div>
+            {showMediaLibrary && (
+              <div className={styles.mediaLibrarySection}>
+                <MediaLibrary />
+              </div>
+            )}
 
             <div className={styles.mainContent}>
               <div className={styles.videoSection} style={{ height: `${videoHeight}px` }}>
@@ -523,7 +612,9 @@ function App() {
 
                 <TimelineMinimap />
 
-                <TimelineEditor onClipContextMenu={handleClipContextMenu} />
+                <TimelineEditor
+                  onClipContextMenu={handleClipContextMenu}
+                />
               </div>
             </div>
           </div>
@@ -539,6 +630,14 @@ function App() {
           </div>
         </main>
 
+        {/* New Project Dialog */}
+        {showNewProjectDialog && (
+          <NewProjectDialog
+            onClose={() => setShowNewProjectDialog(false)}
+            onCreate={handleCreateProject}
+          />
+        )}
+
         {/* Export Dialog */}
         {showExportDialog && (
           <ExportDialog onClose={() => setShowExportDialog(false)} />
@@ -546,6 +645,14 @@ function App() {
 
         {/* Export Progress Overlay */}
         <ExportProgress />
+
+        {/* Keyboard Shortcuts Dialog */}
+        {showShortcutsDialog && (
+          <ShortcutLegend
+            shortcuts={shortcuts}
+            onClose={() => setShowShortcutsDialog(false)}
+          />
+        )}
 
         {/* Clip Context Menu */}
         {contextMenu && (

@@ -260,13 +260,13 @@
 
 .recordingActions {
   display: flex;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-md);
   align-items: center;
 }
 
 .pauseButton {
-  width: 44px;
-  height: 44px;
+  width: 64px;
+  height: 64px;
   background: linear-gradient(135deg,
     var(--color-primary) 0%,
     rgba(10, 132, 255, 0.9) 100%
@@ -274,7 +274,7 @@
   color: var(--color-text-primary);
   border: none;
   border-radius: var(--radius-full);
-  font-size: var(--font-size-lg);
+  font-size: 32px;
   cursor: pointer;
   display: flex;
   align-items: center;

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useRecordingStore } from '@/store/recordingStore';
+import { PermissionErrorDialog } from './PermissionErrorDialog';
 import styles from './RecordingControls.module.css';
 
 type RecordingMode = 'screen' | 'webcam' | 'pip';
@@ -8,6 +9,8 @@ type AudioSource = 'none' | 'microphone' | 'system' | 'both';
 export function RecordingControls() {
   const [selectedMode, setSelectedMode] = useState<RecordingMode>('screen');
   const [audioSource, setAudioSource] = useState<AudioSource>('system');
+  const [showPermissionError, setShowPermissionError] = useState(false);
+  const [permissionErrorMode, setPermissionErrorMode] = useState<RecordingMode>('screen');
   const { isRecording, countdown, duration, isPaused } = useRecordingStore();
   const { requestPermissionsAndStartCountdown, stopRecording, cancelCountdown, pauseRecording, resumeRecording } = useRecordingStore();
 
@@ -16,7 +19,20 @@ export function RecordingControls() {
       await requestPermissionsAndStartCountdown(selectedMode, audioSource);
     } catch (error) {
       console.error('Failed to start recording:', error);
-      // User likely denied permission or closed dialog, no need to show error
+
+      // Only show our custom dialog if permission is blocked at system level
+      // (not if user just clicked "Don't Allow" in the native dialog)
+      const errorMessage = (error as Error).message || '';
+      const isSystemBlock = errorMessage.includes('Permission denied by system') ||
+                           errorMessage.includes('Permission denied') ||
+                           errorMessage.includes('not allowed');
+
+      if (isSystemBlock) {
+        // Permission blocked in System Settings - show help dialog
+        setPermissionErrorMode(selectedMode);
+        setShowPermissionError(true);
+      }
+      // Otherwise, user just denied in native dialog - respect that silently
     }
   };
 
@@ -26,6 +42,14 @@ export function RecordingControls() {
       console.log('Recording saved to:', filePath);
       // TODO: Show toast with quick actions (Task 5)
     } catch (error) {
+      const errorMessage = (error as Error).message || '';
+
+      // Don't show error if user cancelled the save dialog
+      if (errorMessage.includes('cancelled by user')) {
+        console.log('Recording save cancelled by user');
+        return;
+      }
+
       console.error('Failed to stop recording:', error);
       alert('Failed to save recording. Please try again.');
     }
@@ -105,28 +129,46 @@ export function RecordingControls() {
             >
               {isPaused ? '▶' : '⏸'}
             </button>
+            <button
+              onClick={handleStopRecording}
+              className={`${styles.recordButton} ${styles.recording}`}
+              aria-label="Stop and save recording"
+              title="Stop and save recording"
+            >
+              ⏹
+            </button>
           </div>
         </div>
       )}
 
-      <div className={styles.recordButtonContainer}>
-        {countdown !== null && (
-          <button onClick={cancelCountdown} className={styles.cancelCountdownButton}>
-            Cancel
+      {!isRecording && (
+        <div className={styles.recordButtonContainer}>
+          {countdown !== null && (
+            <button onClick={cancelCountdown} className={styles.cancelCountdownButton}>
+              Cancel
+            </button>
+          )}
+          <button
+            onClick={countdown !== null ? cancelCountdown : handleStartRecording}
+            className={`${styles.recordButton} ${countdown !== null ? styles.countdown : ''}`}
+            aria-label={countdown !== null ? 'Cancel countdown' : 'Start recording'}
+            title={countdown !== null ? 'Cancel countdown' : 'Start recording'}
+            disabled={countdown !== null}
+          >
+            {countdown !== null ? (
+              <span key={countdown} className={styles.countdownNumber}>{countdown}</span>
+            ) : '⏺'}
           </button>
-        )}
-        <button
-          onClick={isRecording ? handleStopRecording : countdown !== null ? cancelCountdown : handleStartRecording}
-          className={`${styles.recordButton} ${isRecording ? styles.recording : ''} ${countdown !== null ? styles.countdown : ''}`}
-          aria-label={isRecording ? 'Stop and save recording' : countdown !== null ? 'Cancel countdown' : 'Start recording'}
-          title={isRecording ? 'Stop and save recording' : countdown !== null ? 'Cancel countdown' : 'Start recording'}
-          disabled={countdown !== null}
-        >
-          {countdown !== null ? (
-            <span key={countdown} className={styles.countdownNumber}>{countdown}</span>
-          ) : isRecording ? '⏹' : '⏺'}
-        </button>
-      </div>
+        </div>
+      )}
+
+      {/* Permission Error Dialog */}
+      {showPermissionError && (
+        <PermissionErrorDialog
+          mode={permissionErrorMode}
+          onClose={() => setShowPermissionError(false)}
+        />
+      )}
     </div>
   );
 }

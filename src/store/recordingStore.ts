@@ -396,6 +396,23 @@ export const useRecordingStore = create<RecordingStore>((set, get) => ({
               buffer: Array.from(buffer),
               filename: `recording-${Date.now()}.webm`,
             });
+
+            // User cancelled save dialog
+            if (!filePath) {
+              // Reset state
+              set({
+                isRecording: false,
+                isPaused: false,
+                mediaRecorder: null,
+                chunks: [],
+                duration: 0,
+                recordingMode: null,
+                durationIntervalId: null,
+                compositorCleanup: null,
+              });
+              reject(new Error('Save cancelled by user'));
+              return;
+            }
           } else {
             // Browser: Download file
             const url = URL.createObjectURL(blob);

@@ -125,11 +125,21 @@ function setupIpcHandlers() {
   // Save recording
   ipcMain.handle('save-recording', async (event, { buffer, filename }) => {
     try {
-      // Save to user's Videos folder
-      const videosPath = path.join(os.homedir(), 'Videos', 'ClipForge');
-      await fs.mkdir(videosPath, { recursive: true });
+      // Show save dialog
+      const result = await dialog.showSaveDialog({
+        defaultPath: path.join(os.homedir(), 'Videos', filename),
+        filters: [
+          { name: 'WebM Video', extensions: ['webm'] },
+          { name: 'All Files', extensions: ['*'] },
+        ],
+        properties: ['createDirectory', 'showOverwriteConfirmation'],
+      });
 
-      const filePath = path.join(videosPath, filename);
+      if (result.canceled) {
+        return null;
+      }
+
+      const filePath = result.filePath;
       const bufferData = Buffer.from(buffer);
       await fs.writeFile(filePath, bufferData);
 
