@@ -42,6 +42,14 @@ export function RecordingControls() {
       console.log('Recording saved to:', filePath);
       // TODO: Show toast with quick actions (Task 5)
     } catch (error) {
+      const errorMessage = (error as Error).message || '';
+
+      // Don't show error if user cancelled the save dialog
+      if (errorMessage.includes('cancelled by user')) {
+        console.log('Recording save cancelled by user');
+        return;
+      }
+
       console.error('Failed to stop recording:', error);
       alert('Failed to save recording. Please try again.');
     }
