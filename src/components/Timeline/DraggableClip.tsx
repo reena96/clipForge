@@ -10,6 +10,7 @@ interface DraggableClipProps {
   clip: TimelineClip;
   zoom: number;
   isOverlay?: boolean; // True when rendered in DragOverlay
+  onContextMenu?: (clip: TimelineClip, e: React.MouseEvent) => void;
 }
 
 type TrimHandle = 'left' | 'right' | null;
@@ -26,7 +27,7 @@ type TrimHandle = 'left' | 'right' | null;
  * - 70% opacity ghost preview during drag
  * - Smooth transitions
  */
-export function DraggableClip({ clip, zoom, isOverlay = false }: DraggableClipProps) {
+export function DraggableClip({ clip, zoom, isOverlay = false, onContextMenu }: DraggableClipProps) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: clip.id,
     data: { clip },
@@ -192,6 +193,14 @@ export function DraggableClip({ clip, zoom, isOverlay = false }: DraggableClipPr
     });
   }, [hoverHandle, trimming, clip.id]);
 
+  const handleContextMenu = (e: React.MouseEvent) => {
+    if (!isOverlay && onContextMenu) {
+      e.preventDefault();
+      e.stopPropagation();
+      onContextMenu(clip, e);
+    }
+  };
+
   return (
     <div
       ref={isOverlay ? undefined : setNodeRef}
@@ -199,6 +208,7 @@ export function DraggableClip({ clip, zoom, isOverlay = false }: DraggableClipPr
       style={style}
       {...dragListeners}
       {...(isOverlay ? {} : attributes)}
+      onContextMenu={handleContextMenu}
     >
       {/* Left trim handle - larger hit area */}
       {!isOverlay && (
