@@ -141,11 +141,30 @@ function setupIpcHandlers() {
 
       const filePath = result.filePath;
       const bufferData = Buffer.from(buffer);
-      await fs.writeFile(filePath, bufferData);
 
-      // Wait a bit to ensure file is fully written and flushed to disk
-      // This is important for WebM files to have proper metadata
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Write to temporary file first
+      const tempPath = filePath + '.tmp';
+      await fs.writeFile(tempPath, bufferData);
+
+      console.log('Remuxing WebM file to add duration metadata...');
+
+      // Remux the WebM file with ffmpeg to add proper duration metadata
+      // Chrome's MediaRecorder doesn't write duration, so we need to fix it
+      try {
+        await execFileAsync(ffmpegPath, [
+          '-i', tempPath,
+          '-c', 'copy',  // Copy streams without re-encoding
+          '-y',          // Overwrite output file
+          filePath
+        ]);
+
+        console.log('Remux complete, cleaning up temp file');
+        await fs.unlink(tempPath);
+      } catch (error) {
+        console.error('Remux failed, using original file:', error);
+        // If remux fails, just rename the temp file to final
+        await fs.rename(tempPath, filePath);
+      }
 
       return filePath;
     } catch (error) {
