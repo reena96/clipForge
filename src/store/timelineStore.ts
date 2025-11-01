@@ -76,12 +76,14 @@ interface TimelineStore {
 }
 
 const MAX_HISTORY = 20;
+const TIMELINE_BUFFER = 30; // Add 30 seconds of extra space after last clip
+const MIN_TIMELINE_DURATION = 60; // Minimum 1 minute even when empty
 
 const initialState: TimelineState = {
   clips: [],
   playhead: 0,
   zoom: 50, // 50 pixels per second
-  duration: 0,
+  duration: MIN_TIMELINE_DURATION,
 };
 
 /**
@@ -133,9 +135,12 @@ export const useTimelineStore = create<TimelineStore>((set, get) => ({
 
     get()._updateWithHistory((state) => {
       const newClips = [...state.clips, clip];
+      const clipsEndTime = Math.max(
+        ...newClips.map((c) => c.startTime + c.duration - c.trimStart - c.trimEnd)
+      );
       const newDuration = Math.max(
-        state.duration,
-        clip.startTime + clip.duration - clip.trimStart - clip.trimEnd
+        MIN_TIMELINE_DURATION,
+        clipsEndTime + TIMELINE_BUFFER
       );
 
       return {
@@ -147,17 +152,29 @@ export const useTimelineStore = create<TimelineStore>((set, get) => ({
   },
 
   removeClip: (clipId) => {
-    get()._updateWithHistory((state) => ({
-      ...state,
-      clips: state.clips.filter((c) => c.id !== clipId),
-    }));
+    get()._updateWithHistory((state) => {
+      const updatedClips = state.clips.filter((c) => c.id !== clipId);
+      const clipsEndTime = updatedClips.length > 0
+        ? Math.max(...updatedClips.map((c) => c.startTime + c.duration - c.trimStart - c.trimEnd))
+        : 0;
+      const newDuration = Math.max(
+        MIN_TIMELINE_DURATION,
+        clipsEndTime + TIMELINE_BUFFER
+      );
+
+      return {
+        ...state,
+        clips: updatedClips,
+        duration: newDuration,
+      };
+    });
   },
 
   removeAllClips: () => {
     get()._updateWithHistory((state) => ({
       ...state,
       clips: [],
-      duration: 0,
+      duration: MIN_TIMELINE_DURATION,
     }));
   },
 
@@ -174,10 +191,14 @@ export const useTimelineStore = create<TimelineStore>((set, get) => ({
         return c;
       });
 
-      // Recalculate total duration
-      const newDuration = Math.max(
+      // Recalculate total duration with buffer
+      const clipsEndTime = Math.max(
         ...updatedClips.map((c) => c.startTime + c.duration - c.trimStart - c.trimEnd),
         0
+      );
+      const newDuration = Math.max(
+        MIN_TIMELINE_DURATION,
+        clipsEndTime + TIMELINE_BUFFER
       );
 
       return {
@@ -333,11 +354,12 @@ export const useTimelineStore = create<TimelineStore>((set, get) => ({
 
   getTotalDuration: () => {
     const { clips } = get().history.present;
-    if (clips.length === 0) return 0;
+    if (clips.length === 0) return MIN_TIMELINE_DURATION;
 
-    return Math.max(
+    const clipsEndTime = Math.max(
       ...clips.map((c) => c.startTime + c.duration - c.trimStart - c.trimEnd)
     );
+    return Math.max(MIN_TIMELINE_DURATION, clipsEndTime + TIMELINE_BUFFER);
   },
 
   getClipById: (clipId) => {

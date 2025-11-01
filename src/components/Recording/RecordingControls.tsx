@@ -92,6 +92,7 @@ export function RecordingControls() {
 
   return (
     <div className={styles.container}>
+      {/* Left side - Source and Audio controls (only when not recording) */}
       {!isRecording && (
         <div className={styles.controls}>
           <div className={styles.controlGroup}>
@@ -123,52 +124,49 @@ export function RecordingControls() {
         </div>
       )}
 
-      {isRecording && (
-        <div className={styles.recordingInfo}>
-          <div className={styles.durationDisplay}>
-            <span className={styles.recordingLabel}>Recording:</span>
-            <span className={styles.durationTime}>{formatDuration(duration)}</span>
-          </div>
-          <div className={styles.recordingActions}>
-            <button
-              onClick={isPaused ? resumeRecording : pauseRecording}
-              className={styles.pauseButton}
-              aria-label={isPaused ? 'Resume recording' : 'Pause recording'}
-            >
-              {isPaused ? '▶' : '⏸'}
-            </button>
-            <button
-              onClick={handleStopRecording}
-              className={`${styles.recordButton} ${styles.recording}`}
-              aria-label="Stop and save recording"
-              title="Stop and save recording"
-            >
-              ⏹
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Spacer to push recording controls to the right */}
+      <div className={styles.spacer}></div>
 
-      {!isRecording && (
-        <div className={styles.recordButtonContainer}>
-          {countdown !== null && (
-            <button onClick={cancelCountdown} className={styles.cancelCountdownButton}>
-              Cancel
-            </button>
-          )}
+      {/* Right side - Recording controls (always visible, fixed position) */}
+      <div className={styles.recordingControls}>
+        {/* Timer (only visible when recording) */}
+        {isRecording && (
+          <div className={styles.timer}>
+            {formatDuration(duration)}
+          </div>
+        )}
+
+        {/* Pause button (only visible when recording) */}
+        {isRecording && (
           <button
-            onClick={countdown !== null ? cancelCountdown : handleStartRecording}
-            className={`${styles.recordButton} ${countdown !== null ? styles.countdown : ''}`}
-            aria-label={countdown !== null ? 'Cancel countdown' : 'Start recording'}
-            title={countdown !== null ? 'Cancel countdown' : 'Start recording'}
-            disabled={countdown !== null}
+            onClick={isPaused ? resumeRecording : pauseRecording}
+            className={styles.pauseButton}
+            aria-label={isPaused ? 'Resume recording' : 'Pause recording'}
           >
-            {countdown !== null ? (
-              <span key={countdown} className={styles.countdownNumber}>{countdown}</span>
-            ) : '⏺'}
+            {isPaused ? '▶' : '⏸'}
           </button>
-        </div>
-      )}
+        )}
+
+        {/* Record/Stop button (always visible in same position) */}
+        <button
+          onClick={isRecording ? handleStopRecording : (countdown !== null ? cancelCountdown : handleStartRecording)}
+          className={`${styles.recordButton} ${isRecording ? styles.recording : ''} ${countdown !== null ? styles.countdown : ''}`}
+          aria-label={isRecording ? 'Stop and save recording' : (countdown !== null ? 'Cancel countdown' : 'Start recording')}
+          title={isRecording ? 'Stop and save recording' : (countdown !== null ? 'Cancel countdown' : 'Start recording')}
+          disabled={countdown !== null && !isRecording}
+        >
+          {countdown !== null && !isRecording ? (
+            <span key={countdown} className={styles.countdownNumber}>{countdown}</span>
+          ) : isRecording ? '⏹' : '⏺'}
+        </button>
+
+        {/* Cancel countdown button (only during countdown) */}
+        {countdown !== null && !isRecording && (
+          <button onClick={cancelCountdown} className={styles.cancelButton}>
+            Cancel
+          </button>
+        )}
+      </div>
 
       {/* Permission Error Dialog */}
       {showPermissionError && (
