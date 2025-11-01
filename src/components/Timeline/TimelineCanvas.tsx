@@ -18,7 +18,7 @@ import styles from './TimelineCanvas.module.css';
 export function TimelineCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const { clips, playhead, zoom } = useTimelineStore((state) => state.history.present);
+  const { clips, playhead, zoom, duration } = useTimelineStore((state) => state.history.present);
   const setPlayhead = useTimelineStore((state) => state.setPlayhead);
 
   /**
@@ -195,21 +195,24 @@ export function TimelineCanvas() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Set canvas size to match container (add 30px for ruler at top)
+    // Calculate canvas width based on timeline duration and zoom level
     const dpr = window.devicePixelRatio || 1;
-    const rect = container.getBoundingClientRect();
     const rulerHeight = 30;
     const tracksHeight = SPACING.timelineTrackHeight * 2;
     const totalHeight = rulerHeight + tracksHeight;
 
-    canvas.width = rect.width * dpr;
+    // Width = duration * zoom (pixels per second)
+    // Minimum width is container width to fill the view
+    const rect = container.getBoundingClientRect();
+    const calculatedWidth = duration * zoom;
+    const width = Math.max(calculatedWidth, rect.width);
+
+    canvas.width = width * dpr;
     canvas.height = totalHeight * dpr;
-    canvas.style.width = `${rect.width}px`;
+    canvas.style.width = `${width}px`;
     canvas.style.height = `${totalHeight}px`;
 
     ctx.scale(dpr, dpr);
-
-    const width = rect.width;
 
     // Clear canvas
     ctx.clearRect(0, 0, width, totalHeight);
@@ -226,7 +229,7 @@ export function TimelineCanvas() {
     // Draw playhead (on top of everything)
     drawPlayhead(ctx, playhead, zoom, totalHeight);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clips, playhead, zoom]);
+  }, [clips, playhead, zoom, duration]);
 
   return (
     <div ref={containerRef} className={styles.container}>

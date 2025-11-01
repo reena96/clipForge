@@ -38,6 +38,7 @@ interface MediaLibraryStore {
   // Media Operations
   importMedia: (filePaths: string[]) => Promise<void>;
   removeMedia: (id: string) => void;
+  clearAllMedia: () => void;
 
   // View Operations
   setViewMode: (mode: 'grid' | 'list') => void;
@@ -87,6 +88,11 @@ export const useMediaLibraryStore = create<MediaLibraryStore>((set, get) => ({
         console.log('Extracting metadata for:', filePath);
         const metadata = await window.electron.invoke('extract-metadata', filePath);
         console.log('Metadata extracted:', metadata);
+
+        // Validate duration
+        if (!metadata.duration || metadata.duration <= 0) {
+          throw new Error(`Invalid duration (${metadata.duration}) extracted from file. The file may be corrupted or unsupported.`);
+        }
 
         // Generate thumbnail
         console.log('Generating thumbnail for:', filePath);
@@ -142,6 +148,13 @@ export const useMediaLibraryStore = create<MediaLibraryStore>((set, get) => ({
       items: state.items.filter((item) => item.id !== id),
       selectedItems: state.selectedItems.filter((itemId) => itemId !== id),
     }));
+  },
+
+  clearAllMedia: () => {
+    set({
+      items: [],
+      selectedItems: [],
+    });
   },
 
   setViewMode: (mode: 'grid' | 'list') => {

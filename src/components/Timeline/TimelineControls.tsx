@@ -33,12 +33,18 @@ export function TimelineControls() {
   };
 
   return (
-    <div className={styles.controls}>
-      <span className={styles.frameCounter}>
-        Frame {currentFrame} / {totalFrames}
-      </span>
-      <span className={styles.timecode}>{formatTimecode(playhead)}</span>
-      <span className={styles.duration}>Duration: {formatTimecode(duration)}</span>
+    <div className={styles.container}>
+      {/* Spacer to align with track labels (100px) */}
+      <div className={styles.trackLabelSpacer}></div>
+
+      {/* Controls bar aligned with timeline */}
+      <div className={styles.controls}>
+        <span className={styles.frameCounter}>
+          Frame {currentFrame} / {totalFrames}
+        </span>
+        <span className={styles.timecode}>{formatTimecode(playhead)}</span>
+        <span className={styles.duration}>Duration: {formatTimecode(duration)}</span>
+      </div>
     </div>
   );
 }

@@ -13,6 +13,7 @@ interface AppNavigationProps {
   onPaste?: () => void;
   onSplitClip?: () => void;
   onDeleteClip?: () => void;
+  onClearTimeline?: () => void;
   onShowShortcuts?: () => void;
   onToggleMediaLibrary?: () => void;
   canUndo?: boolean;
@@ -32,6 +33,7 @@ export function AppNavigation({
   onPaste,
   onSplitClip,
   onDeleteClip,
+  onClearTimeline,
   onShowShortcuts,
   onToggleMediaLibrary,
   canUndo = false,
@@ -172,6 +174,13 @@ export function AppNavigation({
                   >
                     <span>Delete</span>
                     <span className={styles.shortcut}>⌫</span>
+                  </button>
+                  <div className={styles.separator} />
+                  <button
+                    className={styles.menuItem}
+                    onClick={() => onClearTimeline && handleMenuItemClick(onClearTimeline)}
+                  >
+                    <span>Clear Timeline</span>
                   </button>
                 </div>
               )}

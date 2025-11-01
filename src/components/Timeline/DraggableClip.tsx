@@ -1,6 +1,7 @@
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { TimelineClip, useTimelineStore } from '@/store/timelineStore';
+import { useMediaLibraryStore } from '@/store/mediaLibraryStore';
 import { SPACING } from '@/constants/theme';
 import { debugLog } from '@/utils/debug';
 import styles from './DraggableClip.module.css';
@@ -45,6 +46,29 @@ export function DraggableClip({ clip, zoom, isOverlay = false, onContextMenu }: 
   const trimClip = useTimelineStore((state) => state.trimClip);
   const moveClip = useTimelineStore((state) => state.moveClip);
 
+  // Get media item name for display
+  const getItemById = useMediaLibraryStore((state) => state.getItemById);
+  const mediaItem = getItemById(clip.mediaId);
+  const displayName = mediaItem?.name || 'Unknown';
+
+  // Debug logging for invalid clips
+  useEffect(() => {
+    if (!mediaItem) {
+      debugLog('CLIP', '⚠️ Media item not found for clip', {
+        clipId: clip.id,
+        mediaId: clip.mediaId,
+        availableItems: useMediaLibraryStore.getState().items.map(i => i.id)
+      });
+    }
+    if (clip.duration <= 0) {
+      debugLog('CLIP', '⚠️ Clip has invalid duration', {
+        clipId: clip.id,
+        duration: clip.duration,
+        mediaId: clip.mediaId
+      });
+    }
+  }, [clip.id, clip.mediaId, clip.duration, mediaItem]);
+
   // Clear hover timeout on unmount
   useEffect(() => {
     return () => {
@@ -55,7 +79,7 @@ export function DraggableClip({ clip, zoom, isOverlay = false, onContextMenu }: 
   }, []);
 
   const effectiveDuration = clip.duration - clip.trimStart - clip.trimEnd;
-  const width = effectiveDuration * zoom;
+  const width = Math.max(effectiveDuration * zoom, 50); // Minimum 50px width for visibility
 
   // Account for 30px ruler at top of timeline
   const rulerHeight = 30;
@@ -239,7 +263,7 @@ export function DraggableClip({ clip, zoom, isOverlay = false, onContextMenu }: 
       {/* Clip content */}
       <div className={styles.clipContent}>
         <span className={styles.clipLabel}>
-          {clip.mediaId.substring(0, 20)}
+          {displayName}
         </span>
         <span className={styles.clipDuration}>
           {formatDuration(effectiveDuration)}

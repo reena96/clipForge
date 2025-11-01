@@ -56,7 +56,9 @@
 .timelineContainer {
   position: relative;
   flex: 1;
-  min-width: 800px; /* Minimum timeline width */
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .clipsOverlay {

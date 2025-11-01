@@ -5,6 +5,16 @@
  * Uses design system tokens for consistent styling.
  */
 
+.container {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.trackLabelSpacer {
+  width: 100px; /* Match track label width in TimelineEditor */
+  flex-shrink: 0;
+}
+
 .controls {
   display: flex;
   gap: var(--spacing-md);
@@ -18,6 +28,7 @@
   box-shadow:
     0 4px 16px rgba(0, 0, 0, 0.3),
     0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  flex: 1;
 }
 
 .frameCounter,

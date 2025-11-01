@@ -141,7 +141,30 @@ function setupIpcHandlers() {
 
       const filePath = result.filePath;
       const bufferData = Buffer.from(buffer);
-      await fs.writeFile(filePath, bufferData);
+
+      // Write to temporary file first
+      const tempPath = filePath + '.tmp';
+      await fs.writeFile(tempPath, bufferData);
+
+      console.log('Remuxing WebM file to add duration metadata...');
+
+      // Remux the WebM file with ffmpeg to add proper duration metadata
+      // Chrome's MediaRecorder doesn't write duration, so we need to fix it
+      try {
+        await execFileAsync(ffmpegPath, [
+          '-i', tempPath,
+          '-c', 'copy',  // Copy streams without re-encoding
+          '-y',          // Overwrite output file
+          filePath
+        ]);
+
+        console.log('Remux complete, cleaning up temp file');
+        await fs.unlink(tempPath);
+      } catch (error) {
+        console.error('Remux failed, using original file:', error);
+        // If remux fails, just rename the temp file to final
+        await fs.rename(tempPath, filePath);
+      }
 
       return filePath;
     } catch (error) {
@@ -177,6 +200,8 @@ function setupIpcHandlers() {
       ]);
 
       const metadata = JSON.parse(stdout);
+      console.log('FFprobe raw metadata:', JSON.stringify(metadata, null, 2));
+
       const videoStream = metadata.streams.find((s) => s.codec_type === 'video');
       const audioStream = metadata.streams.find((s) => s.codec_type === 'audio');
 
@@ -187,8 +212,35 @@ function setupIpcHandlers() {
         fps = den ? num / den : num;
       }
 
-      return {
-        duration: parseFloat(metadata.format.duration) || 0,
+      // Try multiple sources for duration (WebM files might not have format.duration)
+      let duration = parseFloat(metadata.format.duration);
+
+      if (!duration || duration <= 0) {
+        console.warn('format.duration is missing or invalid, trying stream duration');
+
+        // Try video stream duration
+        if (videoStream?.duration) {
+          duration = parseFloat(videoStream.duration);
+        }
+        // Try audio stream duration as fallback
+        else if (audioStream?.duration) {
+          duration = parseFloat(audioStream.duration);
+        }
+        // Calculate from stream tags if available
+        else if (videoStream?.tags?.DURATION) {
+          // Tags can have duration in format "HH:MM:SS.mmm"
+          const durationStr = videoStream.tags.DURATION;
+          const parts = durationStr.split(':');
+          if (parts.length === 3) {
+            duration = parseInt(parts[0]) * 3600 + parseInt(parts[1]) * 60 + parseFloat(parts[2]);
+          }
+        }
+
+        console.log('Calculated duration from stream:', duration);
+      }
+
+      const result = {
+        duration: duration || 0,
         width: videoStream?.width || 0,
         height: videoStream?.height || 0,
         fps: fps || 0,
@@ -197,6 +249,9 @@ function setupIpcHandlers() {
         size: parseInt(metadata.format.size) || 0,
         hasVideo: !!videoStream,
       };
+
+      console.log('Extracted metadata result:', result);
+      return result;
     } catch (err) {
       console.error('FFprobe error:', err);
       console.error('FFprobe error details:', {
